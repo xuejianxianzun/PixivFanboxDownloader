@@ -49,7 +49,6 @@ class FormSettings {
       'saveText',
       'saveComment',
       'autoStartDownload',
-      'showAdvancedSettings',
       'bgDisplay',
       'boldKeywords',
       'showNotificationAfterDownloadComplete',

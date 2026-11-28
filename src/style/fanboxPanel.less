@@ -26,8 +26,6 @@
     }
 
     .settingsPanel_optionCard {
-      padding-right: 42px;
-
       > .settingNameStyle {
         overflow-wrap: anywhere;
       }
@@ -66,29 +64,6 @@
           border: 0;
           background: transparent;
           text-align: start;
-        }
-      }
-
-      // 让置顶按钮始终可以被键盘和触屏发现。
-      .settingsPanel_pinOption {
-        position: absolute;
-        top: 8px;
-        right: 8px;
-        display: grid;
-        place-items: center;
-        width: 28px;
-        height: 28px;
-        border: 0;
-        border-radius: var(--settings-panel-control-radius);
-        background: transparent;
-        color: var(--settings-panel-top-btn-color);
-        cursor: pointer;
-
-        &:hover,
-        &:focus-visible,
-        &[aria-pressed='true'] {
-          color: var(--settings-panel-top-btn-hover-color);
-          background: var(--settings-panel-top-btn-hover-bg);
         }
       }
     }

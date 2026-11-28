@@ -62,10 +62,6 @@ class SettingsPanelPlacement {
               option.categoryLevel1,
               option.categoryLevel2,
             )
-      element.classList.toggle(
-        'pinned',
-        settings.pinnedOptionsV2.includes(option.no),
-      )
       const previous = previousCards.get(target)
       const next = previous
         ? previous.nextElementSibling

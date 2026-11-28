@@ -239,6 +239,94 @@ class Utils {
     return blob
   }
 
+  /** 长按事件，长按鼠标左键或长按屏幕触发
+   *
+   * @param callback 触发长按时调用，**会把触发长按的事件（mousedown / touchstart）传给它**，
+   * 调用方可以据此判断长按发生在哪个元素上
+   */
+  static longPress(
+    el: HTMLElement,
+    callback: (event: MouseEvent | TouchEvent) => void,
+    delay = 500,
+  ) {
+    let timer: ReturnType<typeof setTimeout> | null = null
+    let isLongPress = false
+    let startPoint: { x: number; y: number } | null = null
+    const moveThreshold = 4
+
+    const getPoint = (e: MouseEvent | TouchEvent) => {
+      if (e instanceof MouseEvent) {
+        return { x: e.clientX, y: e.clientY }
+      }
+
+      const touch = e.touches[0] || e.changedTouches[0]
+      if (!touch) {
+        return null
+      }
+      return { x: touch.clientX, y: touch.clientY }
+    }
+
+    const start = (e: MouseEvent | TouchEvent) => {
+      if (e instanceof MouseEvent && e.button !== 0) return
+      isLongPress = false
+      startPoint = getPoint(e)
+      timer = setTimeout(() => {
+        timer = null
+        isLongPress = true
+        callback(e)
+      }, delay)
+    }
+
+    const cancel = () => {
+      if (timer !== null) {
+        clearTimeout(timer)
+        timer = null
+      }
+      startPoint = null
+    }
+
+    const handleMove = (e: MouseEvent | TouchEvent) => {
+      if (timer === null || !startPoint) {
+        return
+      }
+
+      const currentPoint = getPoint(e)
+      if (!currentPoint) {
+        cancel()
+        return
+      }
+
+      const moved =
+        Math.abs(currentPoint.x - startPoint.x) > moveThreshold ||
+        Math.abs(currentPoint.y - startPoint.y) > moveThreshold
+
+      if (moved) {
+        cancel()
+      }
+    }
+
+    // 长按触发后，拦截随后的 click 事件，避免触发 A/BUTTON 的默认行为
+    const handleClick = (e: MouseEvent) => {
+      if (isLongPress) {
+        e.preventDefault()
+        e.stopPropagation()
+        isLongPress = false
+      }
+    }
+
+    el.addEventListener('mousedown', start)
+    el.addEventListener('mouseup', cancel)
+    el.addEventListener('mouseleave', cancel)
+    el.addEventListener('mousemove', handleMove)
+    el.addEventListener('click', handleClick)
+
+    el.addEventListener('touchstart', start, { passive: true })
+    el.addEventListener('touchend', cancel)
+    el.addEventListener('touchcancel', cancel)
+    // 手指移动时（如滚动）取消长按
+    el.addEventListener('touchmove', handleMove, { passive: true })
+  }
+
   /**防抖 */
   static debounce(func: Function, wait: number) {
     // 默认的定时器 id 不能使用有意义的数字，否则 clearTimeout 可能会错误的清除其他定时器

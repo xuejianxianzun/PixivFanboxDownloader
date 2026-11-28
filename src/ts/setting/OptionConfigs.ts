@@ -78,7 +78,7 @@ const categories: Record<
         id: 'operation',
         nameKey: '_分组_操作方式',
         icon: 'category-operation-line',
-        numbers: [51, 18],
+        numbers: [18],
       },
       {
         id: 'appearance',

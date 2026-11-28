@@ -215,10 +215,7 @@ class SettingsPanel {
     window.addEventListener(EVT.list.settingChange, (event) => {
       const data = (event as CustomEvent<{ data: SettingChangeData }>).detail
         .data
-      if (
-        data.name === 'pinnedOptionsV2' ||
-        data.name === 'showAdvancedSettings'
-      ) {
+      if (data.name === 'pinnedOptionsV2') {
         this.navigationController.renderCurrentPage()
       }
 

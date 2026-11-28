@@ -3,10 +3,12 @@ import { EVT } from '../EVT'
 import { lang } from '../Lang'
 import { LangTextKey } from '../langText'
 import { msgBox } from '../MsgBox'
+import { SettingChangeData, settings, setSetting } from './Settings'
 
 /** 用新的帮助卡片展示 Fanbox 已有的帮助操作 */
 class SettingsPanelHelp {
   constructor(root: HTMLDivElement) {
+    this.addPinTip(root)
     const actions: {
       textKey: LangTextKey
       iconId: string
@@ -85,6 +87,38 @@ class SettingsPanelHelp {
       `
       actionsWrap.append(button)
     }
+  }
+
+  /** 附加与 Pixiv 面板一致的可关闭置顶提示 */
+  private addPinTip(root: HTMLDivElement) {
+    const wrap = document.createElement('div')
+    wrap.className = 'settingsPanel_helpTips'
+    wrap.innerHTML = `
+      <div class="settingsPanel_tipCard" id="tipPinOption">
+        <svg class="icon settingsPanel_tipIcon" aria-hidden="true"><use href="#light-line"></use></svg>
+        <div class="settingsPanel_tipText">
+          <span class="settingsPanel_tipTextContent" data-xztext="_提示可以置顶选项"></span>
+          <button class="settingsPanel_tipConfirm" type="button" data-xztitle="_已确认">
+            <svg class="icon" aria-hidden="true"><use href="#yes"></use></svg>
+          </button>
+        </div>
+      </div>
+    `
+    root.append(wrap)
+    const card = wrap.querySelector<HTMLElement>('.settingsPanel_tipCard')!
+    const updateDisplay = () =>
+      card.classList.toggle('is-hidden', !settings.tipPinOption)
+    card.querySelector('button')!.addEventListener('click', () => {
+      setSetting('tipPinOption', false)
+    })
+    window.addEventListener(EVT.list.settingChange, (event) => {
+      const data = (event as CustomEvent<{ data: SettingChangeData }>).detail
+        .data
+      if (data.name === 'tipPinOption') {
+        updateDisplay()
+      }
+    })
+    updateDisplay()
   }
 }
 

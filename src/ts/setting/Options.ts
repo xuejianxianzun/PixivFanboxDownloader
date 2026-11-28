@@ -1,48 +1,15 @@
-import { EVT } from '../EVT'
-import { lang } from '../Lang'
-import { settings } from './Settings'
-
-interface WantPageArg {
-  text: string
-  tip: string
-  rangTip: string
-}
-
-interface WantPageEls {
-  wrap: HTMLSpanElement
-  text: HTMLSpanElement
-  rangTip: HTMLSpanElement
-  input: HTMLInputElement
-}
-
 type NewOption = {
   id: number
   time: number
 }
 
-// 控制每个设置的隐藏、显示
-// 设置页数/个数的提示文本
+/** 显示近期新增设置的角标 */
 class Options {
-  public init(allOption: NodeListOf<HTMLElement>) {
-    this.allOption = allOption
-
-    this.handleShowAdvancedSettings()
-    this.bindEvents()
-  }
-
-  private allOption!: NodeListOf<HTMLElement>
-
-  private wantPageEls!: WantPageEls
-
-  // 保持显示的选项的 id
-  private readonly whiteList: number[] = [2, 21, 32, 51, 13, 17, 33, 60]
-
-  // 某些页面类型需要隐藏某些选项。当调用 hideOption 方法时，把选项 id 保存起来
-  // 优先级高于 whiteList
-  private hiddenList: number[] = []
-  // 90 天内添加的设置项，显示 new 角标
+  /** 初始化角标时使用的当前时间 */
   private readonly now = Date.now()
+  /** 从设置添加起保留角标的时长 */
   private readonly newRange = 1000 * 60 * 60 * 24 * 90
+  /** 设置编号及添加时间 */
   private readonly newOptions: NewOption[] = [
     {
       // 颜色主题
@@ -64,131 +31,24 @@ class Options {
     },
   ]
 
-  private bindEvents() {
-    window.addEventListener(EVT.list.settingChange, (ev: CustomEventInit) => {
-      const data = ev.detail.data as any
-      if (data.name === 'showAdvancedSettings') {
-        this.handleShowAdvancedSettings()
-      }
-    })
-
-    const list = [
-      EVT.list.pageSwitchedTypeNotChange,
-      EVT.list.pageSwitchedTypeChange,
-    ]
-    list.forEach((ev) => {
-      window.addEventListener(ev, () => {
-        this.hiddenList = []
-        window.setTimeout(() => {
-          this.handleShowAdvancedSettings()
-        })
-      })
-    })
-  }
-
-  private handleShowAdvancedSettings() {
-    this.showNewIcon()
-
-    for (const option of this.allOption) {
-      if (option.dataset.no === undefined) {
+  /** 为仍在显示期限内的设置添加角标 */
+  public init(allOptions: NodeListOf<HTMLElement>) {
+    for (const option of allOptions) {
+      const added = this.newOptions.find(
+        (item) => item.id === Number(option.dataset.no),
+      )
+      if (!added || this.now - added.time > this.newRange) {
         continue
       }
-
-      const no = Number.parseInt(option.dataset.no)
-
-      // 如果需要隐藏高级设置
-      if (!settings.showAdvancedSettings) {
-        // 如果在白名单中，并且当前页面不需要隐藏它，那么它就是显示的
-        if (this.whiteList.includes(no) && !this.hiddenList.includes(no)) {
-          this.showOption([no])
-        }
-
-        // 如果没有在白名单中，或者当前页面需要隐藏它，就隐藏它
-        if (!this.whiteList.includes(no) || this.hiddenList.includes(no)) {
-          option.style.display = 'none'
-        }
-      } else {
-        // 如果需要显示高级设置，那么只隐藏当前页面需要隐藏的选项
-        if (this.hiddenList.includes(no)) {
-          option.style.display = 'none'
-        } else {
-          this.showOption([no])
-        }
-      }
-    }
-  }
-
-  /**显示 new 角标 */
-  private showNewIcon() {
-    this.newOptions.forEach((option) => {
-      if (this.now - option.time <= this.newRange) {
-        const el = this.getOption(option.id)
-        if (!el.classList.contains('new')) {
-          el.classList.add('new')
-          el.insertAdjacentHTML(
-            'afterbegin',
-            '<span class="settingsPanel_newBadge" aria-hidden="true"><svg class="icon settingsPanel_newBadgeIcon"><use href="#new"></use></svg></span>',
-          )
-        }
-      }
-    })
-  }
-
-  // 使用编号获取指定选项的元素
-  private getOption(no: number) {
-    for (const option of this.allOption) {
-      if (option.dataset.no === no.toString()) {
-        return option
-      }
-    }
-    throw `Not found this option: ${no}`
-  }
-
-  // 显示或隐藏指定的选项
-  private setOptionDisplay(no: number[], display: string) {
-    for (const number of no) {
-      this.getOption(number).style.display = display
-    }
-  }
-
-  // 显示所有选项
-  // 在切换不同页面时使用
-  public showAllOption() {
-    for (const el of this.allOption) {
-      el.style.display = ''
-    }
-  }
-
-  // 隐藏指定的选项。参数是数组，传递设置项的编号。
-  // 注意：由于这个方法会修改 hiddenList，所以它是有副作用的
-  // 这个方法只应该在其他类里面使用，在这个类里不要直接调用它
-  public hideOption(no: number[]) {
-    this.hiddenList = no
-    this.setOptionDisplay(no, 'none')
-  }
-
-  // 显示指定的选项。因为页面无刷新加载，所以一些选项被隐藏后，可能需要再次显示
-  public showOption(no: number[]) {
-    this.setOptionDisplay(no, '')
-  }
-
-  // 设置 “抓取多少作品/页面” 选项的提示和预设值
-  public setWantPageTip(arg: WantPageArg) {
-    lang.updateText(this.wantPageEls.text, arg.text)
-
-    this.wantPageEls.wrap.dataset.xztip = arg.tip
-    this.wantPageEls.wrap.dataset.tip = lang.transl(arg.tip as any)
-
-    // rangTip 可能需要翻译
-    if (arg.rangTip.startsWith('_')) {
-      lang.updateText(this.wantPageEls.rangTip, arg.rangTip)
-    } else {
-      // 也可能直接传递了字符串，不需要翻译
-      lang.updateText(this.wantPageEls.rangTip, '')
-      this.wantPageEls.rangTip.textContent = arg.rangTip
+      option.classList.add('new')
+      option.insertAdjacentHTML(
+        'afterbegin',
+        '<span class="settingsPanel_newBadge" aria-hidden="true"><svg class="icon settingsPanel_newBadgeIcon"><use href="#new"></use></svg></span>',
+      )
     }
   }
 }
 
+/** 由设置表单初始化的角标管理器 */
 const options = new Options()
 export { options }

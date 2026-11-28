@@ -28,7 +28,6 @@ export interface SettingsForm extends HTMLFormElement {
   savePostCover: HTMLInputElement
   userSetLang: HTMLInputElement
   tipCreateFolder: HTMLInputElement
-  showAdvancedSettings: HTMLInputElement
   bgDisplay: HTMLInputElement
   bgOpacity: HTMLInputElement
   bgPositionY: HTMLInputElement

@@ -89,7 +89,6 @@ interface XzSetting {
   userSetLang: 'zh-cn' | 'zh-tw' | 'ja' | 'en' | 'ko' | 'auto'
   tipCreateFolder: boolean
   whatIsNewFlag: string
-  showAdvancedSettings: boolean
   bgDisplay: boolean
   bgOpacity: number
   bgPositionY: 'center' | 'top'
@@ -125,6 +124,8 @@ interface XzSetting {
   conflictAction: 'uniquify' | 'overwrite' | 'prompt'
   /** 在首页置顶的设置编号 */
   pinnedOptionsV2: number[]
+  /** 帮助页面是否显示长按置顶提示 */
+  tipPinOption: boolean
   /** 设置面板里各区域的展开状态 */
   expandedCards: ExpandedCards
 }
@@ -171,7 +172,6 @@ class Settings {
     userSetLang: 'auto',
     tipCreateFolder: true,
     whatIsNewFlag: 'xuejian&saber',
-    showAdvancedSettings: false,
     bgDisplay: false,
     bgOpacity: 60,
     bgPositionY: 'center',
@@ -201,6 +201,7 @@ class Settings {
     theme: 'auto',
     conflictAction: 'uniquify',
     pinnedOptionsV2: [2, 21],
+    tipPinOption: true,
     expandedCards: {},
   }
 
