@@ -59,8 +59,9 @@
 │   │   ├── PageType.ts         # 页面类型识别
 │   │   ├── UnifiedURL.ts       # 统一 www.fanbox.cc/@xxx 格式
 │   │   ├── ListenPageSwitch.ts # 监听 SPA 路由切换
-│   │   ├── CenterPanel.ts      # 主控制面板
-│   │   ├── OutputPanel.ts      # 日志面板
+│   │   ├── OpenCenterPanel.ts  # 设置面板的右侧入口
+│   │   ├── OutputPanel.ts      # 文件名预览等输出面板
+│   │   ├── Log.ts              # 日志区域
 │   │   ├── ProgressBar.ts      # 下载进度条
 │   │   ├── Tip.ts              # 提示气泡
 │   │   ├── Toast.ts / MsgBox.ts # 轻量提示与模态框
@@ -78,12 +79,13 @@
 │   │   ├── InitTagPage.ts      # Tag 分类页
 │   │   ├── InitShopPage.ts     # 赞助商店页
 │   │   ├── download/           # 下载相关
-│   │   ├── setting/            # 设置表单相关
+│   │   ├── setting/            # 设置面板、表单及设置存储
 │   │   └── utils/              # 工具函数（IndexedDB、日期、通用）
 │   ├── style/                  # LESS 样式
 │   └── static/                 # 静态资源（图标、图片）
 ├── dist/                       # 构建产物
 ├── docs/                       # 文档与截图
+├── screenshot/                 # 各语言 Readme 使用的设置面板截图
 ├── webpack.conf.js             # Webpack 配置（入口：content、background）
 ├── pack.js                     # 把 dist 打成 zip 的脚本
 ├── tsconfig.json
@@ -95,7 +97,9 @@
 
 补充说明：
 - `src/ts/setting/Settings.ts`：初始化和储存设置
-- `src/ts/CenterPanel.ts`：下载器的前台界面（设置面板）
+- `src/ts/setting/SettingsPanel.ts`：连接设置面板的布局、导航、搜索及折叠区域
+- `src/ts/setting/SettingsPanelShell.ts`：设置面板外壳、显隐及窄屏布局
+- `src/ts/setting/OptionConfigs.ts`：设置分类、卡片编号和默认展开状态
 - `src/ts/setting/FormHTML.html`：设置面板里的表单（包含了所有用户可见的设置项）
 - `src/ts/setting/FormSettings.ts`：管理表单里的设置项：从 settings 里恢复选项的值；当选项改变时保存到 settings 里
 - `src/ts/download/DownloadControl.ts`：下载控制
@@ -172,10 +176,11 @@ Fanbox 是 SPA，URL 变化但页面不一定刷新。`ListenPageSwitch.ts` 监�
 
 ### 添加新设置项
 
-1. 在 `setting/Options.ts` 定义默认值
+1. 在 `setting/Settings.ts` 定义默认值
 2. 在 `setting/FormHTML.html` 添加对应的表单控件
-3. 在 `setting/Form.ts` / `Settings.ts` 读取并应用
-4. 在 `Lang.ts` 与各语言字典里添加文案（zh / zh-tw / en / ja / ko / ru）
+3. 在 `setting/OptionConfigs.ts` 将卡片编号加入对应的分类
+4. 在 `setting/FormSettings.ts` 绑定需要读取和保存的表单值
+5. 在 `langText.ts` 添加全部六种语言的文案
 
 ### 添加新抓取目标（如新的页面类型）
 
@@ -195,8 +200,8 @@ Fanbox 是 SPA，URL 变化但页面不一定刷新。`ListenPageSwitch.ts` 监�
 
 ### 修改 UI
 
-- 样式在 `src/style/`，使用 LESS 变量
-- 主题相关颜色走 `Theme.ts` / `Colors.ts`，**不要**在控件里写死颜色
+- 样式在 `src/style/`。设置面板的主题颜色由 `settingsPanel-theme.less` 中的 CSS 变量统一管理
+- `Theme.ts` 负责选择主题，`Colors.ts` 提供 TypeScript 中使用的通用颜色。**不要**在控件里写死主题颜色
 - 图标使用项目内 iconfont（`lib/iconfont.js`），不是外部图标库
 
 ---

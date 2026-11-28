@@ -25,7 +25,7 @@ Supports filtering file types, custom file names, and multiple languages.
 
 **Note:** This program cannot directly unlock paid content on Fanbox. If you want to download paid content, you must first purchase it.
 
-![screenshot](screenshot/ui-3.png)
+![Pixiv Fanbox Downloader settings panel in English](screenshot/ui-3.png)
 
 # Installation
 
@@ -50,11 +50,13 @@ On Android, you can install this extension using the Quetta browser. Quetta is a
 
 # How to Use
 
-- After installing this extension, refresh the fanbox page. You will see a blue download button on the right side of the page. Click this button to start using it.
-- On the home page, you can crawl posts from all the sponsored users.
+- After installing the extension, refresh the Fanbox page and click the top button on the right to open the settings panel. In a desktop browser, you can also press `Alt + X`.
+- Use the search box at the top to find settings. Press and hold a setting card for 0.5 seconds to pin it to Home. Press and hold it again to unpin it.
+- On Home, choose an action in **Start crawling**. Actions such as saving fan cards are under **Extra features**.
+- On the Fanbox home page, you can crawl posts from the creators you support or follow.
 - On a user's page, you can crawl all of their posts.
 - On a post page, you can crawl an individual post.
-- After crawling is complete, the downloader will automatically start downloading.
+- Downloads start automatically after crawling by default. If you turn off automatic downloads, start them manually in **Download area**. The sidebar shows download progress.
 - You can use a variety of filters to select the posts and files you want to download, and you can set file name rules.
 - Downloaded files will be saved in the browser's download directory. If you want to save them to a different location, you need to change the browser's download directory.
 - Please disable the browser setting "Ask where to save each file before downloading" to avoid the save-as dialog during downloads.
