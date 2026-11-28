@@ -1,5 +1,5 @@
 import { LangTextKey } from '../langText'
-import { OptionCategoryLevel1 } from './SettingsPanelTypes'
+import { ExpandedCards, OptionCategoryLevel1 } from './SettingsPanelTypes'
 
 /** 设置分组的标题、图标和卡片编号 */
 type Group = {
@@ -75,6 +75,12 @@ const categories: Record<
     nameKey: '_通用',
     groups: [
       {
+        id: 'language',
+        nameKey: '_分组_语言',
+        icon: 'category-language-line',
+        numbers: [32],
+      },
+      {
         id: 'operation',
         nameKey: '_分组_操作方式',
         icon: 'category-operation-line',
@@ -85,12 +91,6 @@ const categories: Record<
         nameKey: '_分组_外观',
         icon: 'category-appearance-line',
         numbers: [60, 41, 53],
-      },
-      {
-        id: 'language',
-        nameKey: '_分组_语言',
-        icon: 'category-language-line',
-        numbers: [32],
       },
       {
         id: 'manage',
@@ -138,4 +138,20 @@ const optionConfigs = {
   ),
 }
 
-export { optionConfigs }
+/** 首页展开常用操作，各设置分类展开第一组 */
+const defaultExpandedCards: ExpandedCards = {
+  home: {
+    pinnedOptions: true,
+    crawlBtns: true,
+    downloadArea: false,
+    otherBtns: false,
+  },
+}
+
+for (const page of Object.keys(categories) as OptionCategoryLevel1[]) {
+  defaultExpandedCards[page] = Object.fromEntries(
+    categories[page].groups.map((group, index) => [group.id, index === 0]),
+  )
+}
+
+export { defaultExpandedCards, optionConfigs }

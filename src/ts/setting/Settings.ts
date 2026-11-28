@@ -34,7 +34,8 @@ import { Config } from '../Config'
 import { toast } from '../Toast'
 import { lang } from '../Lang'
 import browser from 'webextension-polyfill'
-import { ExpandedCards } from './SettingsPanelTypes'
+import { ExpandedCards, PersistedPageId } from './SettingsPanelTypes'
+import { defaultExpandedCards } from './OptionConfigs'
 
 export interface BlockTagsForSpecificUserItem {
   uid: number
@@ -202,7 +203,7 @@ class Settings {
     conflictAction: 'uniquify',
     pinnedOptionsV2: [2, 21],
     tipPinOption: true,
-    expandedCards: {},
+    expandedCards: defaultExpandedCards,
   }
 
   private allSettingKeys = Object.keys(this.defaultSettings)
@@ -323,6 +324,36 @@ class Settings {
     EVT.fire('resetSettingsEnd')
   }
 
+  /** 以默认折叠状态为基础，只恢复有效分组的布尔值 */
+  private normalizeExpandedCards(value: unknown): ExpandedCards {
+    const cards = Utils.deepCopy(this.defaultSettings.expandedCards)
+    if (!value || typeof value !== 'object' || Array.isArray(value)) {
+      return cards
+    }
+
+    const importedCards = value as Record<string, unknown>
+    for (const page of Object.keys(cards) as PersistedPageId[]) {
+      const imported = importedCards[page]
+      if (
+        !imported ||
+        typeof imported !== 'object' ||
+        Array.isArray(imported)
+      ) {
+        continue
+      }
+
+      const overrides = imported as Record<string, unknown>
+      const pageCards = cards[page]!
+      for (const id of Object.keys(pageCards)) {
+        const expanded = overrides[id]
+        if (typeof expanded === 'boolean') {
+          pageCards[id] = expanded
+        }
+      }
+    }
+    return cards
+  }
+
   private tipError(key: string) {
     msgBox.error(`${key}: Invalid value`)
   }
@@ -337,11 +368,8 @@ class Settings {
       return
     }
 
-    if (
-      key === 'expandedCards' &&
-      (!value || typeof value !== 'object' || Array.isArray(value))
-    ) {
-      return
+    if (key === 'expandedCards') {
+      value = this.normalizeExpandedCards(value)
     }
 
     const keyType = typeof this.defaultSettings[key]

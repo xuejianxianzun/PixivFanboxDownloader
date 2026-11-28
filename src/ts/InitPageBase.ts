@@ -46,6 +46,7 @@ abstract class InitPageBase {
   // 销毁初始化页面时添加的元素和事件，恢复设置项等
   protected destroy(): void {
     Tools.clearSlot('crawlBtns')
+    Tools.clearSlot('otherBtns')
   }
 
   // 添加中间按钮

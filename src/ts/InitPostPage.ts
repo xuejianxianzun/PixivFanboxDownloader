@@ -29,10 +29,6 @@ class InitPostPage extends InitPageBase {
     })
   }
 
-  protected destroy() {
-    Tools.clearSlot('crawlBtns')
-  }
-
   protected nextStep() {
     this.getPostDataThreadNum = 1
     this.fetchPost()

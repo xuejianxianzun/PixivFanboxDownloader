@@ -55,7 +55,12 @@ class QuickCrawl {
     })
   }
 
+  /** 空闲时才将新任务标记为快速下载 */
   private sendDownload() {
+    if (states.busy) {
+      return
+    }
+
     states.quickCrawl = true
     EVT.fire('quickCrawl')
   }

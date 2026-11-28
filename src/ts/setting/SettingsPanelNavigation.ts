@@ -1,3 +1,4 @@
+import { Config } from '../Config'
 import { SearchRestorePage, SettingsPanelSearch } from './SettingsPanelSearch'
 import { PageId } from './SettingsPanelTypes'
 
@@ -64,6 +65,13 @@ class SettingsPanelNavigation {
         this.playNavRipple(button)
         this.handleNavRequest(page)
       })
+      if (!Config.mobile) {
+        button.addEventListener('pointerenter', (event) => {
+          if (event.pointerType === 'mouse') {
+            this.handleNavRequest(page)
+          }
+        })
+      }
     })
 
     this.searchPanel.bindEvents(() => this.updateSearchResult())

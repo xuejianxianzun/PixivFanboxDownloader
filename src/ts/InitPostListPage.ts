@@ -22,7 +22,7 @@ class InitPostListPage extends InitPageBase {
 
     // 添加保存粉丝卡的按钮
     Tools.addBtn(
-      'crawlBtns',
+      'otherBtns',
       '_保存该用户的粉丝卡',
       'secondary',
     ).addEventListener('click', () => {

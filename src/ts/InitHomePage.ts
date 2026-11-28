@@ -55,7 +55,7 @@ class InitHomePage extends InitPageBase {
       pageType.type === pageType.list.Supporting
     ) {
       Tools.addBtn(
-        'crawlBtns',
+        'otherBtns',
         '_保存所有粉丝卡',
         'secondary',
       ).addEventListener('click', () => {
@@ -65,7 +65,7 @@ class InitHomePage extends InitPageBase {
 
     if (pageType.type === pageType.list.Home) {
       Tools.addBtn(
-        'crawlBtns',
+        'otherBtns',
         '_清空已保存的抓取结果',
         'secondary',
       ).addEventListener('click', () => {

@@ -95,6 +95,9 @@ class SettingsPanelLayout {
     const crawlBtns = this.form.querySelector<HTMLElement>(
       'slot[data-name="crawlBtns"]',
     )!
+    const otherBtns = this.form.querySelector<HTMLElement>(
+      'slot[data-name="otherBtns"]',
+    )!
     const downloadArea = this.form.querySelector<HTMLElement>(
       'slot[data-name="downloadArea"]',
     )!
@@ -145,7 +148,13 @@ class SettingsPanelLayout {
       this.stickyEls.set(page, sticky)
     })
 
-    this.buildHomePage(crawlBtns, downloadEmptyHint, downloadArea, progressBar)
+    this.buildHomePage(
+      crawlBtns,
+      otherBtns,
+      downloadEmptyHint,
+      downloadArea,
+      progressBar,
+    )
     this.buildCategoryPages()
     this.buildHelpPage()
 
@@ -179,6 +188,7 @@ class SettingsPanelLayout {
   /** 构建首页的置顶设置、抓取按钮和下载区域 */
   private buildHomePage(
     crawlBtns: HTMLElement,
+    otherBtns: HTMLElement,
     downloadEmptyHint: HTMLDivElement,
     downloadArea: HTMLElement,
     progressBar: HTMLElement,
@@ -206,14 +216,7 @@ class SettingsPanelLayout {
       stickyEligible: false,
       type: 'panel',
     })
-    crawlBlock.content.append(crawlBtns)
-    const updateCrawlVisibility = () => {
-      crawlBlock.root.hidden = !crawlBtns.querySelector('button')
-    }
-    new MutationObserver(updateCrawlVisibility).observe(crawlBtns, {
-      childList: true,
-    })
-    updateCrawlVisibility()
+    this.attachActionSlot(crawlBlock, crawlBtns)
     home.append(crawlBlock.root)
 
     const downloadBlock = this.createSection({
@@ -230,6 +233,28 @@ class SettingsPanelLayout {
     downloadContentWrap.append(downloadEmptyHint, downloadArea, progressBar)
     downloadBlock.content.append(downloadContentWrap)
     home.append(downloadBlock.root)
+
+    const otherBlock = this.createSection({
+      page: 'home',
+      id: 'otherBtns',
+      titleKey: '_附加功能',
+      iconId: 'features',
+      persisted: true,
+      stickyEligible: false,
+      type: 'panel',
+    })
+    this.attachActionSlot(otherBlock, otherBtns)
+    home.append(otherBlock.root)
+  }
+
+  /** 仅显示当前页面有操作按钮的区域 */
+  private attachActionSlot(section: FoldableSection, slot: HTMLElement) {
+    section.content.append(slot)
+    const updateVisibility = () => {
+      section.root.hidden = !slot.querySelector('button')
+    }
+    new MutationObserver(updateVisibility).observe(slot, { childList: true })
+    updateVisibility()
   }
 
   /** 根据配置创建设置分类 */

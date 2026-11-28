@@ -79,12 +79,12 @@ class SettingsPanelSections {
     return true
   }
 
-  /** 读取持久化状态，未设置时展开 */
+  /** 读取持久化的折叠状态 */
   public getExpandedState(section: FoldableSection) {
     const pageState = this.getPersistedPageState(
       section.page as PersistedPageId,
     )
-    return pageState?.[section.id] ?? true
+    return pageState?.[section.id] ?? false
   }
 
   /** 同步折叠动画和辅助技术状态 */
