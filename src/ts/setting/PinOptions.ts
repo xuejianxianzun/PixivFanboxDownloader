@@ -1,7 +1,7 @@
 import { EVT } from '../EVT'
 import { lang } from '../Lang'
 import { toast } from '../Toast'
-import { settings, setSetting } from './Settings'
+import { SettingChangeData, settings, setSetting } from './Settings'
 
 /** 管理置顶的选项，保留单一表单控件实例 */
 class PinOptions {
@@ -17,6 +17,7 @@ class PinOptions {
         '<svg class="icon" aria-hidden="true"><use href="#pin-line"></use></svg>'
       button.addEventListener('click', () => this.togglePinOption(no))
       option.append(button)
+      this.bindLongPress(option, no)
       buttons.set(no, button)
     }
 
@@ -25,11 +26,53 @@ class PinOptions {
         const pinned = settings.pinnedOptionsV2.includes(no)
         button.setAttribute('aria-pressed', String(pinned))
         button.title = lang.transl(pinned ? '_取消置顶' : '_置顶设置')
+        button.setAttribute('aria-label', lang.transl('_置顶设置'))
       }
     }
-    window.addEventListener(EVT.list.settingChange, sync)
+    window.addEventListener(EVT.list.settingChange, (event) => {
+      const data = (event as CustomEvent<{ data: SettingChangeData }>).detail
+        .data
+      if (data.name === 'pinnedOptionsV2') {
+        sync()
+      }
+    })
     window.addEventListener(EVT.list.langChange, sync)
     sync()
+  }
+
+  /** 长按卡片标题或空白处时切换置顶，不干扰输入控件 */
+  private bindLongPress(option: HTMLElement, no: number) {
+    let timer = 0
+    let startX = 0
+    let startY = 0
+    const cancel = () => window.clearTimeout(timer)
+    option.addEventListener('pointerdown', (event) => {
+      if (
+        !event.isPrimary ||
+        event.button !== 0 ||
+        !(event.target instanceof Element)
+      ) {
+        return
+      }
+      const target = event.target
+      if (target !== option && !target.closest('.settingNameStyle')) {
+        return
+      }
+      startX = event.clientX
+      startY = event.clientY
+      timer = window.setTimeout(() => this.togglePinOption(no), 500)
+    })
+    for (const eventName of ['pointerup', 'pointercancel', 'pointerleave']) {
+      option.addEventListener(eventName, cancel)
+    }
+    option.addEventListener('pointermove', (event) => {
+      if (
+        Math.abs(event.clientX - startX) > 4 ||
+        Math.abs(event.clientY - startY) > 4
+      ) {
+        cancel()
+      }
+    })
   }
 
   /** 更新首页的置顶卡片 */

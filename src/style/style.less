@@ -1,4 +1,3 @@
-@import './var.less';
 @import './rightButtons.less';
 @import './settingsPanel.less';
 @import './fanboxPanel.less';
@@ -9,8 +8,7 @@
 :root {
   // 主题色，主要用于标题栏、导航栏、按钮的高亮颜色。它不会在内容区域里大量使用，以免造成视觉疲劳。
   --theme-blue: #199df5;
-  // Pixiv 的主题色
-  // 一些蓝色按钮的背景颜色
+  --blue-buttons-bg: #0ea8ef;
   // 比主题色浅一些的蓝色，主要用于蓝色文字
   --beautify-blue: #1dacf5;
   // 美化的复选框、单选框的蓝色
@@ -73,13 +71,13 @@
 
   // 垂直滚动条的滑块部分
   // &::-webkit-scrollbar-thumb:vertical {
-  //   background-color: @beautifyBlue;
+  //   background-color: var(--beautify-blue);
   //   border-radius: 10px;
   // }
 
   // 水平滚动条的滑块部分
   // &::-webkit-scrollbar-thumb:horizontal {
-  //   background-color: @beautifyBlue;
+  //   background-color: var(--beautify-blue);
   //   border-radius: 10px;
   // }
 }
@@ -130,14 +128,26 @@
   position: fixed;
   z-index: 2147483647;
   margin: auto;
-  font-size: 14px;
+  font-size: 15px;
   pointer-events: none;
   display: inline-block;
-  max-width: 500px;
+  box-sizing: border-box;
+  min-width: 100px;
+  max-width: min(500px, calc(100vw - 20px));
+  overflow-wrap: anywhere;
+  padding: 9px 13px;
+  border-radius: 6px;
   color: #fff;
-  background-color: @beautifyBlue;
-  padding: 8px 10px;
-  border-radius: 4px;
+  background-color: var(--beautify-blue);
+  box-shadow: var(--box-shadow);
+  text-align: center;
+}
+
+.xzToast.mobile {
+  font-size: 16px;
+  padding: 10px 15px;
+  border-radius: 6px;
+  font-family: var(--mobile-font-family);
 }
 
 .xzBGLayer {
@@ -154,6 +164,19 @@
   background-position-y: center;
   opacity: 0.4;
   // filter: blur(1px);
+}
+
+// 在某些文字很多的区域里（如日志区域、消息框），额外添加一层半透明的黑色遮罩。这样当用户启用了背景图片之后，遮罩会进一步降低背景图片的亮度，使得文字更清晰易读。
+.xzBG .xzbgMask {
+  background-color: rgba(0, 0, 0, 0.2);
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
 }
 
 // 按钮动画：模仿水波扩散的效果

@@ -1,4 +1,8 @@
 import { EVT } from './EVT'
+import { bg } from './BG'
+import { Config } from './Config'
+import { rightButtonManager } from './RightButtonManager'
+import { LangTextKey } from './langText'
 import { Colors } from './Colors'
 import { theme } from './Theme'
 import { lang } from './Lang'
@@ -13,10 +17,23 @@ class Log {
     // 所以使用定时器，使日志总是滚动到底部
     window.setInterval(() => {
       if (this.toBottom) {
-        this.logContent.scrollTop = this.logContent.scrollHeight
+        if (!this.logContent.matches(':hover, :focus-within')) {
+          this.logContent.scrollTop = this.logContent.scrollHeight
+        }
         this.toBottom = false
       }
     }, 500)
+
+    this.showLogBtn = rightButtonManager.register({
+      id: 'showLogBtn',
+      title: '_查看日志',
+      icon: 'list',
+      order: 20,
+    })
+    this.showLogBtn.setAttribute('aria-expanded', 'false')
+    this.showLogBtn.setAttribute('aria-controls', 'fanboxLogArea')
+    rightButtonManager.show(this.showLogBtn)
+    this.showLogBtn.addEventListener('click', () => this.toggleLog())
 
     window.addEventListener(EVT.list.clearLog, () => {
       this.removeAll()
@@ -36,7 +53,14 @@ class Log {
   private logContentClassName = 'logContent' // 日志主体区域的类名
   private logWrapClassName = 'logWrap' // 日志容器的类名，只负责样式
   private logWrapFlag = 'logWrapFlag' // 日志容器的标志，当需要查找日志区域时，使用这个类名而不是 logWrap，因为其他元素可能也具有 logWrap 类名，以应用其样式。
-  private logButtonsClassName = 'logButtons' // 日志操作按钮容器的类名（目前只有一个"导出日志"按钮）
+  /** 显示或隐藏日志的右侧按钮 */
+  private showLogBtn: HTMLButtonElement
+
+  /** 各日志分块共用的容器 */
+  private logArea?: HTMLDivElement
+
+  /** 最后一个分块下方的日志操作按钮 */
+  private logButtons?: HTMLDivElement
 
   /**储存会刷新的日志所使用的元素（插槽），可以传入 key 来区分多个刷新区域 */
   // 每个刷新区域使用一个 span 元素，里面的文本会变化
@@ -90,7 +114,8 @@ class Log {
       }
     }
 
-    span.innerHTML = str
+    // 保留链接里的参数名称，避免裸 & 被识别成 HTML 实体。
+    span.innerHTML = str.replace(/&(?![a-zA-Z0-9#]+;)/g, '&amp;')
 
     span.style.color = this.levelColor[level]
 
@@ -146,42 +171,99 @@ class Log {
       logContent.classList.add(this.logContentClassName, 'beautify_scrollbar')
       logWrap.append(logContent)
 
-      // 添加到 body 前面
+      const firstLog = !this.logArea?.querySelector(`.${this.logWrapFlag}`)
+      if (!this.logArea) {
+        this.logArea = document.createElement('div')
+        this.logArea.className = 'logArea'
+        this.logArea.id = 'fanboxLogArea'
+        if (Config.mobile) {
+          this.logArea.classList.add('mobile')
+        }
+        this.logArea.innerHTML = '<div class="xzbgMask"></div>'
+        document.body.prepend(this.logArea)
+        theme.register(this.logArea)
+        bg.useBG(this.logArea)
+        this.logButtons = this.createLogButtons()
+        this.logArea.append(this.logButtons)
+      }
       this.logWrap = logWrap
-      theme.register(this.logWrap)
       this.logContent = logContent
-      document.body.insertAdjacentElement('beforebegin', this.logWrap)
-
-      // 日志操作按钮要放在日志区域后面，所以新日志区域创建后，把按钮移到它的后面
-      this.ensureLogButtons()
+      this.logArea.insertBefore(logWrap, this.logButtons ?? null)
+      if (firstLog) {
+        this.setLogVisible(true)
+      }
     }
   }
 
-  /**日志操作按钮的容器。目前只有"导出日志"按钮 */
-  private logButtons: HTMLDivElement | null = null
-
-  /**把日志操作按钮放到最新的日志区域里、日志内容的下方 */
-  // 按钮只创建一次。当它随着旧日志区域被移除后，再次输出日志时会创建新的区域，并把按钮放入新区域
-  private ensureLogButtons() {
-    if (this.logButtons === null) {
-      this.logButtons = document.createElement('div')
-      this.logButtons.classList.add(this.logButtonsClassName)
-
-      const exportLogBtn = document.createElement('button')
-      exportLogBtn.type = 'button'
-      exportLogBtn.classList.add('logActionBtn')
-      exportLogBtn.dataset.xztext = '_导出日志'
-      exportLogBtn.addEventListener('click', () => {
-        this.exportLogs()
-      })
-
-      this.logButtons.append(exportLogBtn)
-      lang.register(this.logButtons)
+  /** 创建日志的导出、复制和清空按钮 */
+  private createLogButtons() {
+    const wrap = document.createElement('div')
+    wrap.className = 'logButtons'
+    const actions: [LangTextKey, () => void][] = [
+      ['_导出日志', () => this.exportLogs()],
+      ['_复制日志', () => void this.copyLogs()],
+      [
+        '_清空日志',
+        () => {
+          EVT.fire('clearLog')
+          this.showLogBtn.focus({ preventScroll: true })
+          toast.success(lang.transl('_日志已清空'))
+        },
+      ],
+    ]
+    for (const [label, run] of actions) {
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.className = 'logActionBtn'
+      button.dataset.xztext = label
+      button.addEventListener('click', run)
+      wrap.append(button)
     }
+    lang.register(wrap)
+    return wrap
+  }
 
-    // 把按钮放到当前（最新）日志区域里、日志内容的下方。
-    // 如果按钮已经在旧区域里，append 会把按钮移动到新区域
-    this.logWrap.append(this.logButtons)
+  /** 将日志内容按显示顺序复制为纯文本 */
+  private async copyLogs() {
+    const logs = Array.from(
+      this.logArea?.querySelectorAll<HTMLElement>(
+        `.${this.logContentClassName}`,
+      ) ?? [],
+      (content) => content.innerText.replace(/\n$/, ''),
+    )
+    try {
+      await navigator.clipboard.writeText(logs.join('\n'))
+      toast.success(lang.transl('_已复制到剪贴板'))
+    } catch {
+      toast.error(lang.transl('_写入剪贴板失败'))
+    }
+  }
+
+  /** 在需要时先滚动到日志区域，否则隐藏日志 */
+  private toggleLog() {
+    if (!this.logArea?.querySelector(`.${this.logWrapFlag}`)) {
+      toast.warning(lang.transl('_没有日志'))
+      return
+    }
+    const rect = this.logArea.getBoundingClientRect()
+    if (
+      this.logArea.hidden ||
+      rect.bottom <= 0 ||
+      rect.top >= window.innerHeight
+    ) {
+      this.setLogVisible(true)
+      this.logArea.scrollIntoView({ block: 'start' })
+    } else {
+      this.setLogVisible(false)
+    }
+  }
+
+  /** 同步日志区和右侧按钮的可访问状态 */
+  private setLogVisible(show: boolean) {
+    if (this.logArea) {
+      this.logArea.hidden = !show
+      this.showLogBtn.setAttribute('aria-expanded', String(show))
+    }
   }
 
   /**把当前日志区域里的日志导出为 html 文件 */
@@ -228,39 +310,16 @@ class Log {
     })
   }
 
+  /** 清除日志分块及其进度插槽，下次输出时再显示日志 */
   public removeAll() {
-    const allLogWrap = document.querySelectorAll(`.${this.logWrapFlag}`)
-    allLogWrap.forEach((wrap) => wrap.remove())
-
-    // 日志操作按钮不属于日志区域，需要单独移除
-    if (this.logButtons) {
-      this.logButtons.remove()
+    this.logArea
+      ?.querySelectorAll(`.${this.logWrapFlag}`)
+      .forEach((wrap) => wrap.remove())
+    if (this.logArea) {
+      this.setLogVisible(false)
     }
-
+    this.slots = {}
     this.count = 0
-  }
-
-  public showAll() {
-    const allLogWrap = document.querySelectorAll(
-      `.${this.logWrapFlag}`,
-    ) as NodeListOf<HTMLDListElement>
-    allLogWrap.forEach((wrap) => {
-      wrap.style.display = 'block'
-      // 把内容滚动到底部
-      const logContent = wrap.querySelector(
-        `.${this.logContentClassName}`,
-      ) as HTMLDivElement
-      if (logContent) {
-        logContent.scrollTop = logContent.scrollHeight
-      }
-    })
-  }
-
-  public hideAll() {
-    const allLogWrap = document.querySelectorAll(`.${this.logWrapFlag}`)
-    allLogWrap.forEach(
-      (wrap) => ((wrap as HTMLDListElement).style.display = 'none'),
-    )
   }
 }
 

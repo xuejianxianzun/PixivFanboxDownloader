@@ -7,6 +7,7 @@ import { msgBox } from './MsgBox'
 import { toast } from './Toast'
 import { theme } from './Theme'
 import { Tools } from './Tools'
+import { bg } from './BG'
 
 export type OutputData = {
   content: string
@@ -20,6 +21,7 @@ class OutputPanel {
 
     theme.register(this.outputPanel)
     lang.register(this.outputPanel)
+    bg.useBG(this.outputPanel)
 
     this.bindEvents()
   }
@@ -32,11 +34,20 @@ class OutputPanel {
 
   private copyBtn!: HTMLButtonElement
 
-  private closeBtn!: HTMLDivElement
+  /** 关闭输出的原生按钮 */
+  private closeBtn!: HTMLButtonElement
+  /** 打开输出前聚焦的控件 */
+  private previousFocus?: HTMLElement
 
   private bindEvents() {
     this.closeBtn.addEventListener('click', () => {
       this.close()
+    })
+
+    this.outputPanel.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        this.close()
+      }
     })
 
     this.outputPanel.addEventListener('click', (e) => {
@@ -56,12 +67,20 @@ class OutputPanel {
 
     // 复制输出内容
     this.copyBtn.addEventListener('click', () => {
+      const selection = window.getSelection()
+      if (!selection) {
+        return
+      }
       const range = document.createRange()
       range.selectNodeContents(this.outputContent)
-      window.getSelection()!.removeAllRanges()
-      window.getSelection()!.addRange(range)
-      document.execCommand('copy')
-      toast.success(lang.transl('_已复制到剪贴板'))
+      selection.removeAllRanges()
+      selection.addRange(range)
+      if (document.execCommand('copy')) {
+        selection.removeAllRanges()
+        toast.success(lang.transl('_已复制到剪贴板'))
+      } else {
+        toast.error(lang.transl('_写入剪贴板失败'))
+      }
     })
 
     window.addEventListener(EVT.list.output, (ev: CustomEventInit) => {
@@ -71,12 +90,20 @@ class OutputPanel {
 
   private addOutPutPanel() {
     const html = `
-    <div class="outputWrap">
-    <div class="outputClose" data-xztitle="_关闭">×</div>
-    <div class="outputTitle" data-xztext="_输出信息"></div>
+    <div class="outputWrap" role="dialog" aria-labelledby="fanboxOutputTitle">
+    <div class="xzbgMask"></div>
+    <div class="outputHeader">
+      <div class="outputTitle" id="fanboxOutputTitle" data-xztext="_输出信息"></div>
+      <button class="outputClose" type="button" data-xztitle="_关闭">
+        <svg class="icon" aria-hidden="true"><use href="#close"></use></svg>
+      </button>
+    </div>
     <div class="outputContent beautify_scrollbar"></div>
     <div class="outputFooter">
-    <button class="outputCopy" data-xztext="_复制"></button>
+    <button class="outputCopy hasRippleAnimation" type="button">
+      <span data-xztext="_复制"></span>
+      <span class="ripple"></span>
+    </button>
     </div>
     </div>
     `
@@ -101,7 +128,7 @@ class OutputPanel {
 
     this.closeBtn = this.outputPanel.querySelector(
       '.outputClose',
-    )! as HTMLDivElement
+    )! as HTMLButtonElement
   }
 
   // 输出内容
@@ -114,7 +141,14 @@ class OutputPanel {
       this.copyBtn.disabled = false
       lang.updateText(this.outputTitle, data.title)
       this.outputContent.innerHTML = data.content
+      if (
+        this.outputPanel.style.display !== 'block' &&
+        document.activeElement instanceof HTMLElement
+      ) {
+        this.previousFocus = document.activeElement
+      }
       this.outputPanel.style.display = 'block'
+      this.closeBtn.focus({ preventScroll: true })
     } else {
       // 如果结果较多，则不直接输出，改为保存 txt 文件
       const file = new Blob([data.content], {
@@ -131,9 +165,14 @@ class OutputPanel {
 
   // 关闭输出面板
   private close() {
+    const restoreFocus = this.outputPanel.contains(document.activeElement)
     this.outputPanel.style.display = 'none'
     this.outputContent.innerHTML = ''
     lang.updateText(this.outputTitle, '_输出信息')
+    if (restoreFocus) {
+      this.previousFocus?.focus({ preventScroll: true })
+    }
+    this.previousFocus = undefined
   }
 }
 

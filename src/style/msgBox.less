@@ -1,19 +1,30 @@
-@import './var.less';
-
 .xz_msg_box {
-  background: #fff;
-  box-shadow: 0 0 15px @boxShadowBlue;
+  background: var(--settings-panel-bg);
+  box-shadow: 0 0 15px var(--box-shadow-blue);
   position: fixed;
   z-index: 9999;
-  min-width: 500px;
-  max-width: 700px;
+  min-width: min(500px, calc(100vw - 20px));
+  box-sizing: border-box;
+  max-width: min(700px, calc(100vw - 20px));
   padding: 30px;
   border-radius: 12px;
   top: 15%;
-  left: 50%;
+  // 不能用 left: 50%：fixed 元素的包含块是「布局视口」，页面横向溢出时它会变宽
+  // （移动端 pixiv 的广告横幅会放大到超过屏幕宽度），50% 就会落到可视区域右侧之外。
+  // 100% 是布局视口宽度、100vw 是可视宽度，减去差值的一半即可对准可视区域的中心。
+  // max(0%,…) 用于桌面端：那里 100vw 包含竖直滚动条的宽度，减出来是负数，取 0。
+  // 完整说明见 rightButtons.less。
+  left: calc(50% - max(0%, calc(100% - 100vw)) / 2);
   transform: translate(-50%);
   text-align: center;
-  font-family: @fontFamily;
+  font-family: var(--fanbox-panel-font-family);
+  max-height: 80vh;
+  overflow: auto;
+
+  &::selection {
+    background: var(--theme-blue);
+    color: #fff;
+  }
 
   p {
     margin: 0;
@@ -22,11 +33,11 @@
   .title {
     font-size: 17px;
     font-weight: bold;
-    color: @themeBlue;
+    color: var(--blue-buttons-bg);
   }
 
   .blue {
-    color: @themeBlue;
+    color: var(--blue-buttons-bg);
   }
 
   .content {
@@ -34,52 +45,60 @@
     margin: 20px 0;
     max-height: 60vh;
     overflow: auto;
-    font-size: 14px;
+    font-size: 15px;
     line-height: 1.7;
     color: #474747;
     text-align: left;
+    overflow-wrap: break-word;
+
+    // 内容区域里的按钮是由调用方直接操作内容区域的 innerHTML 添加上去的，在这里使用 revert 使按钮保持默认的样式
+    // 如果不设置 revert 规则，或者使用 unset 规则，都会导致按钮的背景颜色被其父级的 .xz_msg_box 的背景颜色覆盖，导致看不出来按钮的背景颜色了。
+    button {
+      border: revert;
+      background-color: revert;
+    }
   }
 
   .btn {
     cursor: pointer;
-    background: @themeBlue;
+    background: var(--blue-buttons-bg);
+    // box-shadow: var(--box-shadow-blue) 1px 1px 1px;
     color: #fff;
     border: none;
     text-align: center;
     padding: 7px 20px;
     border-radius: 6px;
-    &:hover {
-      font-weight: bold;
-    }
   }
 
   a {
-    color: @themeBlue;
+    color: var(--blue-buttons-bg);
   }
 }
 
 .theme-dark {
   &.xz_msg_box {
-    background: #222;
-    box-shadow: @darkBoxShadow 0px 0px 15px;
+    background: var(--settings-panel-bg-dark);
+    box-shadow: var(--dark-box-shadow);
+    text-shadow: var(--text-shadow-on-xzbg);
 
     .title {
       color: #fff;
     }
 
     .content {
-      color: #eee;
-      text-shadow: 1px 1px black;
+      color: #fff;
+      text-shadow: var(--text-shadow-on-xzbg);
     }
   }
 }
 
 .xzBG {
   &.xz_msg_box {
-    background: #222;
-    box-shadow: @darkBoxShadow 0px 0px 15px;
+    background: var(--settings-panel-bg-xzbg);
+    box-shadow: var(--dark-box-shadow);
     color: #fff;
     transition: none;
+    text-shadow: var(--text-shadow-on-xzbg);
 
     * {
       color: #fff;
@@ -94,30 +113,36 @@
     }
 
     .content {
-      text-shadow: #003247 1px 1px 1px;
+      color: #fff;
+      text-shadow: var(--text-shadow-on-xzbg);
+
+      // 在背景图片模式下，内容区域里的按钮只显示为白色的文字，没有背景颜色和边框。
+      button {
+        border: unset !important;
+        background-color: unset !important;
+      }
     }
 
     .xzBGLayer {
-      filter: blur(1px);
       border-radius: 12px;
     }
   }
 }
 
-// 移动端适配：消息框在移动端页面上的样式
 .xz_msg_box.mobile {
   min-width: 0;
+  max-width: calc(100vw - 20px);
   box-sizing: border-box;
-  width: calc(100vw - 20px);
-  top: 4vh;
-  // 小高度屏幕（如横屏）上内容可能超出屏幕，限制消息框高度并允许整体滚动
-  max-height: calc(100vh - 24px);
-  overflow-y: auto;
-  padding: 20px 16px;
+  width: 86vw;
+  top: 6vh;
+  max-height: 90vh;
   font-size: 15px;
+  font-family: var(--mobile-font-family);
+  padding: 2vh 4vw;
+  margin: 3vh 0;
 
   .content {
-    margin: 12px 0 16px;
     max-height: 60vh;
+    margin: 10px 0 16px;
   }
 }

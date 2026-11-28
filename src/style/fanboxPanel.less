@@ -45,8 +45,28 @@
         overflow-wrap: anywhere;
       }
 
+      .saveNamingRuleWrap.expanded {
+        flex-basis: 100%;
+        width: 100%;
+      }
+
+      // 列表在卡片内参与布局，避免置顶或窄窗口时被折叠区裁掉。
       .namingRuleList {
-        min-width: min(380px, calc(100vw - 90px));
+        position: static;
+        width: auto;
+        min-width: 0;
+        max-width: 100% !important;
+        margin: 6px 0 0;
+
+        &:not([hidden]) {
+          display: block;
+        }
+
+        .rule {
+          border: 0;
+          background: transparent;
+          text-align: start;
+        }
       }
 
       // 让置顶按钮始终可以被键盘和触屏发现。

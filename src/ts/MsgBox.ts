@@ -107,9 +107,16 @@ class MsgBox {
     )
   }
 
+  /** 创建消息框并让关闭按钮接收键盘焦点 */
   private create(data: Msg) {
     const wrap = document.createElement('div')
+    const previousFocus =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : undefined
     wrap.classList.add('xz_msg_box')
+    wrap.setAttribute('role', 'dialog')
+    wrap.setAttribute('aria-label', data.title || Config.appName)
     // 在移动端上为消息框添加 mobile 标记，以应用移动端样式
     Config.mobile && wrap.classList.add('mobile')
 
@@ -119,6 +126,7 @@ class MsgBox {
     }
 
     wrap.innerHTML = `
+        <div class="xzbgMask"></div>
         <p class="title" ${colorStyle}>${data.title || Config.appName}</p>
         <div class="content" ${colorStyle}>${data.msg}</div>
         <button class="btn" type="button">${
@@ -131,28 +139,28 @@ class MsgBox {
 
     const btn = wrap.querySelector('.btn') as HTMLButtonElement
 
-    if (btn) {
-      wrap.addEventListener('click', (ev) => {
-        ev.stopPropagation()
-      })
-
-      btn.addEventListener('click', () => {
-        this.remove(wrap)
-      })
-
-      window.addEventListener(EVT.list.closeCenterPanel, () => {
-        this.remove(wrap)
-      })
+    const close = () => {
+      const restoreFocus = wrap.contains(document.activeElement)
+      wrap.remove()
+      window.removeEventListener(EVT.list.closeCenterPanel, close)
+      if (restoreFocus) {
+        previousFocus?.focus({ preventScroll: true })
+      }
     }
+
+    wrap.addEventListener('click', (event) => event.stopPropagation())
+    wrap.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        close()
+      }
+    })
+    btn.addEventListener('click', close)
+    window.addEventListener(EVT.list.closeCenterPanel, close)
 
     document.body.append(wrap)
     btn.focus()
 
     bg.useBG(wrap)
-  }
-
-  private remove(el: HTMLDivElement) {
-    el && el.parentNode && el.parentNode.removeChild(el)
   }
 }
 

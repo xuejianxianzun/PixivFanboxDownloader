@@ -132,6 +132,7 @@
   --settings-panel-naming-list-empty: #93a1ac;
   --settings-panel-search-summary: #444;
   --settings-panel-search-mark-bg: #ffe74b;
+  --settings-panel-search-mark-text: #161a1f;
 
   display: none;
   box-sizing: border-box;
@@ -2060,7 +2061,7 @@
     // 匹配到搜索词时的高亮效果
     .settingsPanel_searchMark {
       background: var(--settings-panel-search-mark-bg);
-      color: inherit;
+      color: var(--settings-panel-search-mark-text);
       padding: 0 2px;
       border-radius: 4px;
     }

@@ -1,5 +1,5 @@
 import { EVT } from './EVT'
-import { lang } from './Lang'
+import { rightButtonManager } from './RightButtonManager'
 import { pageType } from './PageType'
 import { states } from './States'
 
@@ -18,17 +18,14 @@ class QuickCrawl {
   // 指定在哪些页面类型里启用
   private readonly enablePageType = [pageType.list.Post]
 
+  /** 注册右侧的快速下载入口 */
   private addBtn() {
-    // 在右侧添加快速抓取按钮
-    this.btn = document.createElement('button')
-    this.btn.classList.add('rightButton')
-    this.btn.id = 'quickCrawlBtn'
-    this.btn.setAttribute('data-xztitle', '_快速下载本页')
-    this.btn.innerHTML = `<svg class="icon" aria-hidden="true">
-  <use xlink:href="#icon-download"></use>
-</svg>`
-    document.body.append(this.btn)
-    lang.register(this.btn)
+    this.btn = rightButtonManager.register({
+      id: 'quickCrawlBtn',
+      title: '_快速下载本页',
+      icon: 'download',
+      order: 30,
+    })
   }
 
   private bindEvents() {

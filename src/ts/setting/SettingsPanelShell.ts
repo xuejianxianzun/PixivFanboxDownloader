@@ -54,7 +54,7 @@ class SettingsPanelShell {
 
     const LogoURL = browser.runtime.getURL('icon/logo128.png')
     const centerPanelHTML = `
-      <div class="centerWrap ${'lang_' + lang.type}" role="dialog" aria-labelledby="settingsPanelTitle" tabindex="-1">
+      <div id="fanboxSettingsPanel" class="centerWrap ${'lang_' + lang.type}" role="dialog" aria-labelledby="settingsPanelTitle" tabindex="-1">
         <div class="centerWrap_head">
           <div class="settingsPanel_headerMain">
             <div class="settingsPanel_brand">

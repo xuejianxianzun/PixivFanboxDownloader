@@ -1,79 +1,135 @@
-@import './var.less';
+:root {
+  --logs-font-size: 14px;
+}
+
+.logArea {
+  font-family: var(--fanbox-panel-font-family);
+  position: relative;
+  z-index: 0;
+  width: 100%;
+  margin-top: 64px;
+  color: #333;
+  background: #fff;
+
+  &[hidden] {
+    display: none;
+  }
+
+  .logWrap {
+    display: block;
+    color: inherit;
+    background: transparent;
+  }
+}
 
 .logWrap {
-  font-family: @fontFamily;
+  font-family: var(--fanbox-panel-font-family);
   position: relative;
-  z-index: 1;
+  z-index: 0;
   width: 100%;
-  max-width: 950px;
-  // 页面顶部的横幅高度为 64px，需要减去
-  margin: 0px auto;
-  margin-top: 64px;
-  background: #fff;
+  // 默认不显示。显示时是 block
+  display: none;
   color: #333;
+  background: #fff;
 }
 
 .logContent {
-  width: 100%;
+  width: 96vw;
   box-sizing: border-box;
+  max-width: 950px;
   max-height: 300px;
   overflow-y: scroll;
-  background: #fff;
-  font-size: 14px;
-  line-height: 1.4;
-  margin: 0px auto;
-  padding: 20px;
+  margin: 0 auto;
+  font-size: var(--logs-font-size);
+  // 在内容区域周围添加 padding，是为了让用户使用鼠标选择文字内容时，点击左键时的坐标依然属于 logContent
+  // 如果不加 padding，那么鼠标在文字之外点击时就超出了 logContent 区域，会导致日志区域隐藏，无法选择和复制文字
+  padding: 10px 30px;
+
+  .blue {
+    color: var(--beautify-blue);
+  }
+
+  span {
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
 
   br {
     display: inline;
   }
 
   a {
-    color: @themeBlue;
+    color: var(--beautify-blue);
+  }
+}
+
+.logButtons {
+  width: 96vw;
+  box-sizing: border-box;
+  max-width: 950px;
+  display: flex;
+  // 按钮数量较多（尤其是移动端），放不下时要换行，不能溢出容器
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 8px;
+  margin: 0 auto 12px;
+  padding: 0 30px 20px;
+}
+
+.logActionBtn {
+  font-size: var(--logs-font-size);
+  border: none;
+  border-radius: 4px;
+  padding: 6px 10px;
+  cursor: pointer;
+  color: #fff;
+  background-color: var(--beautify-blue);
+
+  &:hover {
+    opacity: 0.8;
   }
 }
 
 .theme-dark {
-  &.logWrap,
-  .logContent {
+  &.logArea,
+  &.logWrap {
     background: #222;
     color: #fff;
   }
 }
 
 .xzBG {
+  &.logArea,
   &.logWrap {
     background: #222;
     color: #fff;
-    text-shadow: #003247 0px 0px 2px;
+    text-shadow: var(--text-shadow-on-xzbg);
 
     .logContent * {
       color: #fff !important;
     }
-
-    .xzBGLayer {
-      filter: blur(2px);
-    }
   }
 }
 
-// 日志区域的操作按钮（目前只有"导出日志"按钮）
-.logButtons {
-  display: flex;
-  justify-content: flex-start;
-  padding: 0px 20px 16px;
+.logWrap.mobile {
+  font-size: 16px;
+  font-family: var(--mobile-font-family);
+  padding: 10px 10px;
+
+  .logContent {
+    max-width: 100%;
+    padding: 0;
+  }
+
+  .logButtons {
+    max-width: 100%;
+  }
 }
 
-.logActionBtn {
-  font-size: 14px;
-  border: none;
-  border-radius: 4px;
-  padding: 6px 10px;
-  cursor: pointer;
-  color: #fff;
-  background-color: @themeBlue;
+.logArea.mobile {
+  font-family: var(--mobile-font-family);
 
-  &:hover {
-    opacity: 0.8;
+  .logButtons {
+    max-width: 100%;
   }
 }
