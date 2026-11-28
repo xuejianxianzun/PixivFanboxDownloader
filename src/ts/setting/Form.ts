@@ -11,6 +11,8 @@ import { options } from './Options'
 import { msgBox } from '../MsgBox'
 import { theme } from '../Theme'
 import { LangTextKey } from '../langText'
+import { SettingsPanel } from './SettingsPanel'
+import { pinOptions } from './PinOptions'
 
 // 设置表单
 class Form {
@@ -20,6 +22,7 @@ class Form {
     theme.register(this.form)
     lang.register(this.form)
 
+    this.form.addEventListener('submit', (event) => event.preventDefault())
     this.getElements()
 
     const allOptions = this.form.querySelectorAll(
@@ -31,7 +34,11 @@ class Form {
     new FormSettings(this.form)
 
     this.bindEvents()
+    this.initFormBeautify()
+    this.showTips()
     this.showMsgWhenClickBtn()
+    new SettingsPanel(this.form)
+    pinOptions.init(allOptions)
   }
 
   public form: SettingsForm
@@ -99,24 +106,23 @@ class Form {
   private bindEvents() {
     // 为美化的表单控件绑定事件
     for (const item of this.allBeautifyInput) {
-      const { input, span } = item
+      const { input, span, label } = item
+      if (!label) {
+        const name = input
+          .closest('.option')
+          ?.querySelector<HTMLElement>('.optionName')
+        if (name) {
+          name.id = `settingsPanelLabel${input.name}`
+          input.setAttribute('aria-labelledby', name.id)
+        }
+      }
 
       // 点击美化元素时，点击真实的 input 控件
       span.addEventListener('click', () => {
         input.click()
       })
 
-      // 当美化元素获得焦点，并且用户按下了回车或空格键时，点击真实的 input 控件
-      span.addEventListener('keydown', (event) => {
-        if (
-          (event.code === 'Enter' || event.code === 'Space') &&
-          event.target === span
-        ) {
-          event.stopPropagation()
-          event.preventDefault()
-          input.click()
-        }
-      })
+      span.setAttribute('aria-hidden', 'true')
     }
 
     // 设置变化或者重置时，重新设置美化状态

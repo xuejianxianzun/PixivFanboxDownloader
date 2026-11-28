@@ -34,6 +34,7 @@ import { Config } from '../Config'
 import { toast } from '../Toast'
 import { lang } from '../Lang'
 import browser from 'webextension-polyfill'
+import { ExpandedCards } from './SettingsPanelTypes'
 
 export interface BlockTagsForSpecificUserItem {
   uid: number
@@ -50,6 +51,7 @@ type SettingValue =
   | object[]
   | { [key: number]: string }
   | Map<string, string>
+  | ExpandedCards
 
 export interface SettingChangeData {
   name: SettingKeys
@@ -121,6 +123,10 @@ interface XzSetting {
   theme: 'auto' | 'white' | 'dark'
   /** 文件名重复时的处理方式 */
   conflictAction: 'uniquify' | 'overwrite' | 'prompt'
+  /** 在首页置顶的设置编号 */
+  pinnedOptionsV2: number[]
+  /** 设置面板里各区域的展开状态 */
+  expandedCards: ExpandedCards
 }
 // chrome storage 里不能使用 Map，因为保存时，Map 会被转换为 Object {}
 
@@ -194,6 +200,8 @@ class Settings {
     imageSize: 'original',
     theme: 'auto',
     conflictAction: 'uniquify',
+    pinnedOptionsV2: [2, 21],
+    expandedCards: {},
   }
 
   private allSettingKeys = Object.keys(this.defaultSettings)
@@ -208,7 +216,7 @@ class Settings {
   // 值为整数的选项不必单独列出
 
   // 值为数字数组的选项
-  private numberArrayKeys: string[] = []
+  private numberArrayKeys: string[] = ['pinnedOptionsV2']
 
   // 值为字符串数组的选项
   private stringArrayKeys = [
@@ -325,6 +333,13 @@ class Settings {
   // 2. 减少额外操作。例如某个设置的类型为 string[]，其他模块可以传入 string 类型的值如 'a,b,c'，而不必先把它转换成 string[]
   public setSetting(key: SettingKeys, value: SettingValue) {
     if (!this.allSettingKeys.includes(key)) {
+      return
+    }
+
+    if (
+      key === 'expandedCards' &&
+      (!value || typeof value !== 'object' || Array.isArray(value))
+    ) {
       return
     }
 

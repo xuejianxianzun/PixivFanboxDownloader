@@ -30,6 +30,8 @@ class EVENT {
     downloadSuccess: 'downloadSuccess',
     downloadError: 'downloadError',
     downloadComplete: 'downloadComplete',
+    /** 前台下载进度已更新 */
+    downloadProgress: 'downloadProgress',
     pageSwitch: 'pageSwitch',
     pageTypeChange: 'pageTypeChange',
     resetOption: 'resetOption',

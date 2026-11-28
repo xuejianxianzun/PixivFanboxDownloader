@@ -109,8 +109,10 @@ class ProgressBar {
   public setTotalProgress(downloaded: number) {
     this.downloadedEl.textContent = downloaded.toString()
 
-    const progress = (downloaded / store.result.length) * 100
+    const total = store.result.length
+    const progress = total ? (downloaded / total) * 100 : 0
     this.progressColorEl.style.width = progress + '%'
+    EVT.fire('downloadProgress', { downloaded, total })
   }
 
   // 设置子进度条的进度

@@ -1,5 +1,4 @@
 import { lang } from './Lang'
-import { Colors } from './Colors'
 import { Tools } from './Tools'
 import { InitPageBase } from './InitPageBase'
 import { PostList, TagPostList } from './CrawlResult.d'
@@ -15,13 +14,12 @@ class InitTagPage extends InitPageBase {
 
   // 添加中间按钮
   protected addCrawlBtns() {
-    Tools.addBtn(
-      'crawlBtns',
-      Colors.bgBlue,
-      '_抓取该tag的投稿',
-    ).addEventListener('click', () => {
-      this.readyCrawl()
-    })
+    Tools.addBtn('crawlBtns', '_抓取该tag的投稿').addEventListener(
+      'click',
+      () => {
+        this.readyCrawl()
+      },
+    )
   }
 
   protected async FetchPostList() {

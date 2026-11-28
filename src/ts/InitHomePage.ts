@@ -1,5 +1,4 @@
 import { lang } from './Lang'
-import { Colors } from './Colors'
 import { Tools } from './Tools'
 import { InitPageBase } from './InitPageBase'
 import { ListFollowing, SupportPostList } from './CrawlResult.d'
@@ -23,34 +22,32 @@ class InitHomePage extends InitPageBase {
       pageType.type === pageType.list.Home ||
       pageType.type === pageType.list.Supporting
     ) {
-      Tools.addBtn(
-        'crawlBtns',
-        Colors.bgBlue,
-        '_抓取赞助的所有用户的投稿',
-      ).addEventListener('click', () => {
-        this.crawlFlag = 'supporting'
-        this.readyCrawl()
-      })
+      Tools.addBtn('crawlBtns', '_抓取赞助的所有用户的投稿').addEventListener(
+        'click',
+        () => {
+          this.crawlFlag = 'supporting'
+          this.readyCrawl()
+        },
+      )
     }
 
     if (
       pageType.type === pageType.list.Home ||
       pageType.type === pageType.list.Following
     ) {
-      Tools.addBtn(
-        'crawlBtns',
-        Colors.bgBlue,
-        '_抓取关注的所有用户的投稿',
-      ).addEventListener('click', () => {
-        const confirm = window.confirm(
-          lang.transl('_抓取关注的所有用户的投稿的提示'),
-        )
-        if (!confirm) {
-          return
-        }
-        this.crawlFlag = 'following'
-        this.readyCrawl()
-      })
+      Tools.addBtn('crawlBtns', '_抓取关注的所有用户的投稿').addEventListener(
+        'click',
+        () => {
+          const confirm = window.confirm(
+            lang.transl('_抓取关注的所有用户的投稿的提示'),
+          )
+          if (!confirm) {
+            return
+          }
+          this.crawlFlag = 'following'
+          this.readyCrawl()
+        },
+      )
     }
 
     if (
@@ -59,8 +56,8 @@ class InitHomePage extends InitPageBase {
     ) {
       Tools.addBtn(
         'crawlBtns',
-        Colors.bgGreen,
         '_保存所有粉丝卡',
+        'secondary',
       ).addEventListener('click', () => {
         saveFanCard.save('all')
       })
@@ -69,8 +66,8 @@ class InitHomePage extends InitPageBase {
     if (pageType.type === pageType.list.Home) {
       Tools.addBtn(
         'crawlBtns',
-        Colors.bgGreen,
         '_清空已保存的抓取结果',
+        'secondary',
       ).addEventListener('click', () => {
         EVT.fire('clearSavedCrawl')
       })

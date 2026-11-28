@@ -1,5 +1,4 @@
 import { lang } from './Lang'
-import { Colors } from './Colors'
 import { Tools } from './Tools'
 import { InitPageBase } from './InitPageBase'
 import { API } from './API'
@@ -14,19 +13,18 @@ class InitPostListPage extends InitPageBase {
 
   // 添加中间按钮
   protected addCrawlBtns() {
-    Tools.addBtn(
-      'crawlBtns',
-      Colors.bgBlue,
-      '_抓取该用户的投稿',
-    ).addEventListener('click', () => {
-      this.readyCrawl()
-    })
+    Tools.addBtn('crawlBtns', '_抓取该用户的投稿').addEventListener(
+      'click',
+      () => {
+        this.readyCrawl()
+      },
+    )
 
     // 添加保存粉丝卡的按钮
     Tools.addBtn(
       'crawlBtns',
-      Colors.bgGreen,
       '_保存该用户的粉丝卡',
+      'secondary',
     ).addEventListener('click', () => {
       saveFanCard.save('current')
     })

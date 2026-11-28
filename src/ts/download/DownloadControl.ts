@@ -9,7 +9,7 @@ import {
 import { store } from '../Store'
 import { log } from '../Log'
 import { lang } from '../Lang'
-import { Colors } from '../Colors'
+import { LangTextKey } from '../langText'
 import { Download } from './Download'
 import { progressBar } from '../ProgressBar'
 import { settings } from '../setting/Settings'
@@ -146,7 +146,7 @@ class DownloadControl {
     })
 
     window.addEventListener(EVT.list.downloadComplete, () => {
-      this.setDownStateText(lang.transl('_下载完毕2'), Colors.textSuccess)
+      this.setDownStateText('_下载完毕2', 'complete')
       log.success(lang.transl('_下载完毕'))
       log.log('')
       toast.success(lang.transl('_下载完毕2'), {
@@ -189,15 +189,13 @@ class DownloadControl {
     this.wrapper.style.display = 'none'
   }
 
-  // 设置下载状态文本，默认颜色为主题蓝色
-  private setDownStateText(str: string, color: string = '') {
-    const el = document.createElement('span')
-    el.textContent = str
-    if (color) {
-      el.style.color = color
-    }
-    this.downStatusEl.innerHTML = ''
-    this.downStatusEl.appendChild(el)
+  /** 用主题样式显示当前下载状态 */
+  private setDownStateText(
+    key: LangTextKey,
+    state: 'start' | 'loading' | 'pause' | 'stop' | 'complete',
+  ) {
+    this.downStatusEl.dataset.state = state
+    lang.updateText(this.downStatusEl, key)
   }
 
   private reset() {
@@ -209,14 +207,14 @@ class DownloadControl {
   private createDownloadArea() {
     const html = `<div class="download_area">
     <div class="centerWrap_btns">
-    <button class="startDownload" type="button" style="background:${Colors.bgBlue};" data-xztext="_开始下载"></button>
-    <button class="pauseDownload" type="button" style="background:${Colors.bgYellow};" data-xztext="_暂停下载"></button>
-    <button class="stopDownload" type="button" style="background:${Colors.bgRed};" data-xztext="_停止下载"></button>
-    <button class="previewFileName" type="button" style="background:${Colors.bgGreen};" data-xztext="_预览文件名"></button>
+    <button class="startDownload settingsPanelActionBtn hasRippleAnimation" type="button" data-btn-emphasis="primary" data-btn-intent="brand"><span data-xztext="_开始下载"></span><span class="ripple"></span></button>
+    <button class="pauseDownload settingsPanelActionBtn hasRippleAnimation" type="button" data-btn-emphasis="secondary" data-btn-intent="warning"><span data-xztext="_暂停下载"></span><span class="ripple"></span></button>
+    <button class="stopDownload settingsPanelActionBtn hasRippleAnimation" type="button" data-btn-emphasis="secondary" data-btn-intent="danger"><span data-xztext="_停止下载"></span><span class="ripple"></span></button>
+    <button class="previewFileName settingsPanelActionBtn hasRippleAnimation" type="button" data-btn-emphasis="secondary" data-btn-intent="brand"><span data-xztext="_预览文件名"></span><span class="ripple"></span></button>
     </div>
     <div class="download_status_text_wrap">
     <span data-xztext="_当前状态"></span>
-    <span class="down_status" data-xztext="_未开始下载"></span>
+    <span class="down_status" role="status" data-xztext="_未开始下载"></span>
     <span class="skip_tip warn"></span>
     </div>
     </div>`
@@ -283,6 +281,10 @@ class DownloadControl {
     }
 
     this.showDownloadArea()
+    this.setDownStateText(
+      this.pause ? '_已暂停' : '_未开始下载',
+      this.pause ? 'pause' : 'start',
+    )
 
     this.setDownloaded()
 
@@ -328,7 +330,7 @@ class DownloadControl {
       this.createDownload(i)
     }
 
-    this.setDownStateText(lang.transl('_正在下载中'))
+    this.setDownStateText('_正在下载中', 'loading')
 
     log.log(lang.transl('_正在下载中'))
 
@@ -359,7 +361,7 @@ class DownloadControl {
         this.pause = true // 发出暂停信号
         EVT.fire('downloadPause')
 
-        this.setDownStateText(lang.transl('_已暂停'), '#f00')
+        this.setDownStateText('_已暂停', 'pause')
         log.warning(lang.transl('_已暂停'))
         log.log('')
       } else {
@@ -380,7 +382,7 @@ class DownloadControl {
     this.stop = true
     EVT.fire('downloadStop')
 
-    this.setDownStateText(lang.transl('_已停止'), '#f00')
+    this.setDownStateText('_已停止', 'stop')
     log.error(lang.transl('_已停止'))
     log.log('')
     this.pause = false

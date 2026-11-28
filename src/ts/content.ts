@@ -12,7 +12,6 @@
 import './UnifiedURL'
 import './ListenPageSwitch'
 import './PageType'
-import './CenterPanel'
 import './setting/Form'
 import './InitPage'
 import './QuickCrawl'

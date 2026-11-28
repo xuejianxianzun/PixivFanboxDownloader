@@ -1,5 +1,4 @@
 import { lang } from './Lang'
-import { Colors } from './Colors'
 import { Tools } from './Tools'
 import { InitPageBase } from './InitPageBase'
 
@@ -12,13 +11,12 @@ class InitShopPage extends InitPageBase {
 
   // 添加中间按钮
   protected addCrawlBtns() {
-    Tools.addBtn(
-      'crawlBtns',
-      Colors.bgBlue,
-      '_抓取商品的封面图',
-    ).addEventListener('click', () => {
-      this.readyCrawl()
-    })
+    Tools.addBtn('crawlBtns', '_抓取商品的封面图').addEventListener(
+      'click',
+      () => {
+        this.readyCrawl()
+      },
+    )
   }
 }
 

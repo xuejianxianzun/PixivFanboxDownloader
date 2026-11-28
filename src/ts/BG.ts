@@ -17,7 +17,7 @@ interface BGItem {
 class BG {
   constructor() {
     this.IDB = new IndexedDB()
-    this.initDB()
+    // 设置恢复时会触发 bgDisplay 的变更，此时才读取已初始化的设置。
     this.bindEvents()
   }
 

@@ -1,0 +1,116 @@
+// Fanbox 沿用原生表单控件的焦点和标签，并显示与 Pixiv 相同的外观。
+.centerWrap {
+  color-scheme: light;
+
+  &.theme-dark,
+  &.xzBG {
+    color-scheme: dark;
+  }
+
+  &:not(.mobile) {
+    transform: translateX(-50%);
+  }
+
+  .centerWrap_con .settingForm {
+    .need_beautify {
+      display: block;
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      clip-path: inset(50%);
+    }
+
+    .need_beautify:focus-visible + span {
+      outline: 2px solid var(--settings-panel-search-border-focus);
+      outline-offset: 2px;
+    }
+
+    .settingsPanel_optionCard {
+      padding-right: 42px;
+
+      > .settingNameStyle {
+        overflow-wrap: anywhere;
+      }
+
+      .setinput_style.fileNameRule {
+        flex: 1 1 250px;
+        min-width: min(180px, 100%) !important;
+        max-width: 100%;
+      }
+
+      .fileNameTip,
+      .dateFormatTip,
+      #tipCreateFolder {
+        flex-basis: 100%;
+        overflow-wrap: anywhere;
+      }
+
+      .namingRuleList {
+        min-width: min(380px, calc(100vw - 90px));
+      }
+
+      // 让置顶按钮始终可以被键盘和触屏发现。
+      .settingsPanel_pinOption {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        display: grid;
+        place-items: center;
+        width: 28px;
+        height: 28px;
+        border: 0;
+        border-radius: var(--settings-panel-control-radius);
+        background: transparent;
+        color: var(--settings-panel-top-btn-color);
+        cursor: pointer;
+
+        &:hover,
+        &:focus-visible,
+        &[aria-pressed='true'] {
+          color: var(--settings-panel-top-btn-hover-color);
+          background: var(--settings-panel-top-btn-hover-bg);
+        }
+      }
+    }
+
+    .settingsPanel_downloadEmptyHint[hidden] {
+      display: none;
+    }
+
+    .fileName.downloadError {
+      color: var(--settings-panel-download-state-stop);
+    }
+  }
+
+  .settingsPanel_searchBar input::-webkit-search-cancel-button {
+    appearance: none;
+  }
+
+  .settingsPanel_helpAction {
+    text-decoration: none;
+  }
+
+  .settingsPanel_downloadSummary[data-state='pause']
+    .settingsPanel_downloadSummaryStateIcon {
+    color: var(--settings-panel-download-state-pause);
+  }
+
+  .settingsPanel_downloadSummary[data-state='stop']
+    .settingsPanel_downloadSummaryStateIcon {
+    color: var(--settings-panel-download-state-stop);
+  }
+
+  .settingsPanel_downloadSummary[data-state='complete']
+    .settingsPanel_downloadSummaryStateIcon {
+    color: var(--settings-panel-download-state-complete-dot);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .centerWrap,
+  .centerWrap *,
+  .centerWrap *::before {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

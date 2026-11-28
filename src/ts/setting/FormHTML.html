@@ -1,7 +1,7 @@
 <!-- 每个设置项都有唯一的编号。现在最大的编号是 62 -->
 <form class="settingForm">
   <p class="option" data-no="2">
-    <span class="settingNameStyle1" data-xztext="_文件类型"></span>
+    <span class="settingNameStyle optionName" data-xztext="_文件类型"></span>
 
     <input
       type="checkbox"
@@ -95,7 +95,7 @@
   </p>
 
   <p class="option" data-no="21">
-    <span class="settingNameStyle1" data-xztext="_费用类型"></span>
+    <span class="settingNameStyle optionName" data-xztext="_费用类型"></span>
 
     <input
       type="checkbox"
@@ -119,7 +119,7 @@
   </p>
 
   <p class="option" data-no="9">
-    <span class="settingNameStyle1" data-xztext="_价格范围"></span>
+    <span class="settingNameStyle optionName" data-xztext="_价格范围"></span>
     <input
       type="checkbox"
       name="feeSwitch"
@@ -135,7 +135,7 @@
         value="<="
         checked
       />
-      <span class="beautify_radio" tabindex="0"></span>
+      <span class="beautify_radio"></span>
       <label for="feeRange0">&lt;=</label>
 
       <input
@@ -145,7 +145,7 @@
         class="need_beautify radio"
         value="="
       />
-      <span class="beautify_radio" tabindex="0"></span>
+      <span class="beautify_radio"></span>
       <label for="feeRange2">=</label>
 
       <input
@@ -156,16 +156,19 @@
         value=">="
         checked
       />
-      <span class="beautify_radio" tabindex="0"></span>
+      <span class="beautify_radio"></span>
       <label for="feeRange1">&gt;=</label>
 
-      <input type="text" name="fee" class="setinput_style1 blue" value="500" />
+      <input type="text" name="fee" class="setinput_style blue" value="500" />
       ¥
     </span>
   </p>
 
   <p class="option" data-no="7">
-    <span class="has_tip settingNameStyle1" data-xztip="_设置id范围提示">
+    <span
+      class="has_tip settingNameStyle optionName"
+      data-xztip="_设置id范围提示"
+    >
       <span data-xztext="_id范围"></span>
       <span class="gray"> ? </span>
     </span>
@@ -198,14 +201,17 @@
       <input
         type="text"
         name="idRangeInput"
-        class="setinput_style1 w100 blue"
+        class="setinput_style w100 blue"
         value="0"
       />
     </span>
   </p>
 
   <p class="option" data-no="10">
-    <span class="has_tip settingNameStyle1" data-xztip="_设置投稿时间提示">
+    <span
+      class="has_tip settingNameStyle optionName"
+      data-xztip="_设置投稿时间提示"
+    >
       <span data-xztext="_投稿时间"></span>
       <span class="gray"> ? </span>
     </span>
@@ -221,7 +227,7 @@
         type="datetime-local"
         name="postDateStart"
         placeholder="yyyy-MM-dd HH:mm"
-        class="setinput_style1 postDate blue"
+        class="setinput_style postDate blue"
         value=""
       />
       &nbsp;-&nbsp;
@@ -229,14 +235,17 @@
         type="datetime-local"
         name="postDateEnd"
         placeholder="yyyy-MM-dd HH:mm"
-        class="setinput_style1 postDate blue"
+        class="setinput_style postDate blue"
         value=""
       />
     </span>
   </p>
 
   <p class="option" data-no="59">
-    <span class="has_tip settingNameStyle1" data-xztip="_图片尺寸的提示">
+    <span
+      class="has_tip settingNameStyle optionName"
+      data-xztip="_图片尺寸的提示"
+    >
       <span data-xztext="_图片尺寸"></span>
       <span class="gray"> ? </span>
     </span>
@@ -249,7 +258,7 @@
       value="original"
       checked
     />
-    <span class="beautify_radio" tabindex="0"></span>
+    <span class="beautify_radio"></span>
     <label for="imageSize1" data-xztext="_原图"></label>
     <input
       type="radio"
@@ -258,13 +267,16 @@
       class="need_beautify radio"
       value="thumbnail"
     />
-    <span class="beautify_radio" tabindex="0"></span>
+    <span class="beautify_radio"></span>
     <label for="imageSize2" data-xztext="_缩略图"></label>
     <label for="imageSize2" class="gray">(1200px)</label>
   </p>
 
   <p class="option" data-no="22">
-    <span class="settingNameStyle1" data-xztext="_保存投稿中的封面图片"></span>
+    <span
+      class="settingNameStyle optionName"
+      data-xztext="_保存投稿中的封面图片"
+    ></span>
     <input
       type="checkbox"
       name="savePostCover"
@@ -275,7 +287,10 @@
   </p>
 
   <p class="option" data-no="20">
-    <span class="settingNameStyle1" data-xztext="_保存投稿中的文字"></span>
+    <span
+      class="settingNameStyle optionName"
+      data-xztext="_保存投稿中的文字"
+    ></span>
     <input
       type="checkbox"
       name="saveText"
@@ -292,7 +307,7 @@
         value="txt"
         checked
       />
-      <span class="beautify_radio" tabindex="0"></span>
+      <span class="beautify_radio"></span>
       <label for="textFormat1">TXT</label>
       <input
         type="radio"
@@ -301,7 +316,7 @@
         class="need_beautify radio"
         value="html"
       />
-      <span class="beautify_radio" tabindex="0"></span>
+      <span class="beautify_radio"></span>
       <label for="textFormat2" data-xztext="_HTML"></label>
       <button
         type="button"
@@ -314,7 +329,10 @@
   </p>
 
   <p class="option" data-no="19">
-    <span class="settingNameStyle1" data-xztext="_保存投稿中的外部链接"></span>
+    <span
+      class="settingNameStyle optionName"
+      data-xztext="_保存投稿中的外部链接"
+    ></span>
     <input
       type="checkbox"
       name="saveLink"
@@ -325,7 +343,10 @@
   </p>
 
   <p class="option" data-no="61">
-    <span class="settingNameStyle1" data-xztext="_保存投稿中的评论"></span>
+    <span
+      class="settingNameStyle optionName"
+      data-xztext="_保存投稿中的评论"
+    ></span>
     <input
       type="checkbox"
       name="saveComment"
@@ -335,7 +356,10 @@
   </p>
 
   <p class="option" data-no="23">
-    <span class="has_tip settingNameStyle1" data-xztip="_多条文字用逗号分割">
+    <span
+      class="has_tip settingNameStyle optionName"
+      data-xztip="_多条文字用逗号分割"
+    >
       <span data-xztext="_投稿标题必须含有文字"></span>
       <span class="gray"> ? </span>
     </span>
@@ -349,7 +373,7 @@
       <input
         type="text"
         name="titleMustText"
-        class="setinput_style1 blue fileNameRule"
+        class="setinput_style blue fileNameRule"
         value=""
         placeholder="text1,text2,text3"
       />
@@ -357,7 +381,10 @@
   </p>
 
   <p class="option" data-no="24">
-    <span class="has_tip settingNameStyle1" data-xztip="_多条文字用逗号分割">
+    <span
+      class="has_tip settingNameStyle optionName"
+      data-xztip="_多条文字用逗号分割"
+    >
       <span data-xztext="_投稿标题不能含有文字"></span>
       <span class="gray"> ? </span>
     </span>
@@ -371,7 +398,7 @@
       <input
         type="text"
         name="titleCannotText"
-        class="setinput_style1 blue fileNameRule"
+        class="setinput_style blue fileNameRule"
         value=""
         placeholder="text1,text2,text3"
       />
@@ -379,7 +406,10 @@
   </p>
 
   <p class="option" data-no="54">
-    <span class="has_tip settingNameStyle1" data-xztip="_文件指的是附件">
+    <span
+      class="has_tip settingNameStyle optionName"
+      data-xztip="_文件指的是附件"
+    >
       <span data-xztext="_文件名中必须含有文字"></span>
       <span class="gray"> ? </span>
     </span>
@@ -394,7 +424,7 @@
       <input
         type="text"
         name="fileNameInclude"
-        class="setinput_style1 blue fileNameRule"
+        class="setinput_style blue fileNameRule"
         value=""
         placeholder="text1,text2,text3"
       />
@@ -402,7 +432,10 @@
   </p>
 
   <p class="option" data-no="55">
-    <span class="has_tip settingNameStyle1" data-xztip="_文件指的是附件">
+    <span
+      class="has_tip settingNameStyle optionName"
+      data-xztip="_文件指的是附件"
+    >
       <span data-xztext="_文件名中不能含有文字"></span>
       <span class="gray"> ? </span>
     </span>
@@ -417,7 +450,7 @@
       <input
         type="text"
         name="fileNameExclude"
-        class="setinput_style1 blue fileNameRule"
+        class="setinput_style blue fileNameRule"
         value=""
         placeholder="text1,text2,text3"
       />
@@ -428,14 +461,14 @@
   <slot data-name="downloadArea"></slot>
   <slot data-name="progressBar"></slot>
 
-  <p class="option" data-no="13">
-    <span class="settingNameStyle1">
+  <div class="option" data-no="13">
+    <span class="settingNameStyle optionName">
       <span data-xztext="_图片的命名规则"></span>
     </span>
     <input
       type="text"
       name="userSetName"
-      class="setinput_style1 blue fileNameRule"
+      class="setinput_style blue fileNameRule"
       value="__defaultNameRule__"
     />
     &nbsp;
@@ -462,84 +495,88 @@
       type="button"
       data-xztext="_提示"
     ></button>
-  </p>
-  <p class="tip tipWithBtn" id="tipCreateFolder">
-    <span class="left">
+
+    <p class="tip tipWithBtn" id="tipCreateFolder">
+      <span class="left">
+        <span data-xztext="_设置文件夹名的提示"></span>
+        <strong>__defaultNameRule__</strong>
+      </span>
+      <span class="right">
+        <button
+          type="button"
+          class="textButton gray"
+          id="tipCreateFolderBtn"
+          data-xztext="_我知道了"
+        ></button>
+      </span>
+    </p>
+    <p class="fileNameTip tip">
       <span data-xztext="_设置文件夹名的提示"></span>
       <strong>__defaultNameRule__</strong>
-    </span>
-    <span class="right">
-      <button
-        type="button"
-        class="textButton gray"
-        id="tipCreateFolderBtn"
-        data-xztext="_我知道了"
-      ></button>
-    </span>
-  </p>
-  <p class="fileNameTip tip">
-    <span data-xztext="_设置文件夹名的提示"></span>
-    <strong>__defaultNameRule__</strong>
-    <br />
-    <span data-xztext="_命名标记提醒"></span>
-    <br />
-    <span class="blue">{user}</span>
-    <span data-xztext="_命名标记user"></span>
-    <br />
-    <span class="blue">{user_id}</span>
-    <span data-xztext="_命名标记uid"></span>
-    <br />
-    <span class="blue">{creator_id}</span>
-    <span data-xztext="_命名标记creator_id"></span>
-    <br />
-    <span class="blue">{title}</span>
-    <span data-xztext="_命名标记title"></span>
-    <br />
-    <span class="blue">{post_id}</span>
-    <span data-xztext="_命名标记postid"></span>
-    <br />
-    <span class="blue">{date}</span>
-    <span data-xztext="_命名标记date"></span>
-    <br />
-    <span class="blue">{task_date}</span>
-    <span data-xztext="_命名标记taskDate"></span>
-    <br />
-    <span class="blue">{index}</span>
-    <span data-xztext="_命名标记index"></span>
-    <br />
-    <span class="blue">{name}</span>
-    <span data-xztext="_命名标记name"></span>
-    <br />
-    <span class="blue">{ext}</span>
-    <span data-xztext="_命名标记ext"></span>
-    <br />
-    <span class="blue">{fee}</span>
-    <span data-xztext="_命名标记fee"></span>
-    <br />
-    <span class="blue">{tags}</span>
-    <span data-xztext="_命名标记tags"></span>
-    <br />
-    <span class="blue">{PVA}</span>
-    <span data-xztext="_命名标记PVA"></span>
-  </p>
+      <br />
+      <span data-xztext="_命名标记提醒"></span>
+      <br />
+      <span class="blue">{user}</span>
+      <span data-xztext="_命名标记user"></span>
+      <br />
+      <span class="blue">{user_id}</span>
+      <span data-xztext="_命名标记uid"></span>
+      <br />
+      <span class="blue">{creator_id}</span>
+      <span data-xztext="_命名标记creator_id"></span>
+      <br />
+      <span class="blue">{title}</span>
+      <span data-xztext="_命名标记title"></span>
+      <br />
+      <span class="blue">{post_id}</span>
+      <span data-xztext="_命名标记postid"></span>
+      <br />
+      <span class="blue">{date}</span>
+      <span data-xztext="_命名标记date"></span>
+      <br />
+      <span class="blue">{task_date}</span>
+      <span data-xztext="_命名标记taskDate"></span>
+      <br />
+      <span class="blue">{index}</span>
+      <span data-xztext="_命名标记index"></span>
+      <br />
+      <span class="blue">{name}</span>
+      <span data-xztext="_命名标记name"></span>
+      <br />
+      <span class="blue">{ext}</span>
+      <span data-xztext="_命名标记ext"></span>
+      <br />
+      <span class="blue">{fee}</span>
+      <span data-xztext="_命名标记fee"></span>
+      <br />
+      <span class="blue">{tags}</span>
+      <span data-xztext="_命名标记tags"></span>
+      <br />
+      <span class="blue">{PVA}</span>
+      <span data-xztext="_命名标记PVA"></span>
+    </p>
+  </div>
 
   <p class="option" data-no="33">
-    <span class="settingNameStyle1" data-xztext="_非图片的命名规则"></span>
+    <span
+      class="settingNameStyle optionName"
+      data-xztext="_非图片的命名规则"
+    ></span>
     <input
       type="text"
       name="nameruleForNonImages"
-      class="setinput_style1 blue nameruleForNonImages"
+      class="setinput_style blue fileNameRule"
       style="width: 300px"
       value="{user}/{date}-{title}/{name}"
     />
   </p>
 
-  <p class="option" data-no="31">
-    <span class="settingNameStyle1" data-xztext="_日期格式"></span>
+  <div class="option" data-no="31">
+    <span class="settingNameStyle optionName" data-xztext="_日期格式"></span>
     <input
       type="text"
       name="dateFormat"
-      class="setinput_style1 blue"
+      class="setinput_style blue"
       style="width: 250px"
       value="YYYY-MM-DD"
     />
@@ -548,32 +585,36 @@
       class="gray textButton showDateTip"
       data-xztext="_提示"
     ></button>
-  </p>
-  <p class="dateFormatTip tip" style="display: none">
-    <span data-xztext="_日期格式提示"></span>
-    <br />
-    <span class="blue">YYYY</span> <span>2021</span>
-    <br />
-    <span class="blue">YY</span> <span>21</span>
-    <br />
-    <span class="blue">MM</span> <span>04</span>
-    <br />
-    <span class="blue">MMM</span> <span>Apr</span>
-    <br />
-    <span class="blue">MMMM</span> <span>April</span>
-    <br />
-    <span class="blue">DD</span> <span>30</span>
-    <br />
-    <span class="blue">hh</span> <span>06</span>
-    <br />
-    <span class="blue">mm</span> <span>40</span>
-    <br />
-    <span class="blue">ss</span> <span>08</span>
-    <br />
-  </p>
+
+    <p class="dateFormatTip tip" style="display: none">
+      <span data-xztext="_日期格式提示"></span>
+      <br />
+      <span class="blue">YYYY</span> <span>2021</span>
+      <br />
+      <span class="blue">YY</span> <span>21</span>
+      <br />
+      <span class="blue">MM</span> <span>04</span>
+      <br />
+      <span class="blue">MMM</span> <span>Apr</span>
+      <br />
+      <span class="blue">MMMM</span> <span>April</span>
+      <br />
+      <span class="blue">DD</span> <span>30</span>
+      <br />
+      <span class="blue">hh</span> <span>06</span>
+      <br />
+      <span class="blue">mm</span> <span>40</span>
+      <br />
+      <span class="blue">ss</span> <span>08</span>
+      <br />
+    </p>
+  </div>
 
   <p class="option" data-no="46">
-    <span class="has_tip settingNameStyle1" data-xztip="_在序号前面填充0的说明">
+    <span
+      class="has_tip settingNameStyle optionName"
+      data-xztip="_在序号前面填充0的说明"
+    >
       <span data-xztext="_在序号前面填充0"></span>
       <span class="gray"> ? </span></span
     >
@@ -582,13 +623,13 @@
       name="zeroPadding"
       class="need_beautify checkbox_switch"
     />
-    <span class="beautify_switch" tabindex="0"></span>
+    <span class="beautify_switch"></span>
     <span class="subOptionWrap" data-show="zeroPadding">
       <span data-xztext="_序号总长度"></span>
       <input
         type="text"
         name="zeroPaddingLength"
-        class="setinput_style1 blue"
+        class="setinput_style blue"
         value="3"
         style="width: 30px; min-width: 30px"
       />
@@ -596,7 +637,10 @@
   </p>
 
   <p class="option" data-no="17">
-    <span class="has_tip settingNameStyle1" data-xztip="_自动下载的提示">
+    <span
+      class="has_tip settingNameStyle optionName"
+      data-xztip="_自动下载的提示"
+    >
       <span data-xztext="_自动开始下载"></span>
       <span class="gray"> ? </span>
     </span>
@@ -611,14 +655,14 @@
   </p>
 
   <p class="option" data-no="16">
-    <span class="has_tip settingNameStyle1" data-xztip="_线程数字">
+    <span class="has_tip settingNameStyle optionName" data-xztip="_线程数字">
       <span data-xztext="_下载线程"></span>
       <span class="gray"> ? </span>
     </span>
     <input
       type="text"
       name="downloadThread"
-      class="has_tip setinput_style1 blue"
+      class="has_tip setinput_style blue"
       data-xztip="_线程数字"
       value="3"
     />
@@ -626,7 +670,7 @@
 
   <p class="option" data-no="52">
     <span
-      class="has_tip settingNameStyle1"
+      class="has_tip settingNameStyle optionName"
       data-xztip="_下载完成后显示通知的说明"
     >
       <span data-xztext="_下载完成后显示通知"></span>
@@ -637,11 +681,14 @@
       name="showNotificationAfterDownloadComplete"
       class="need_beautify checkbox_switch"
     />
-    <span class="beautify_switch" tabindex="0"></span>
+    <span class="beautify_switch"></span>
   </p>
 
   <p class="option" data-no="57">
-    <span class="has_tip settingNameStyle1" data-xztip="_抓取间隔的说明">
+    <span
+      class="has_tip settingNameStyle optionName"
+      data-xztip="_抓取间隔的说明"
+    >
       <span data-xztext="_抓取间隔"></span>
       <span class="gray"> ? </span>
     </span>
@@ -650,14 +697,17 @@
     <input
       type="text"
       name="crawlInterval"
-      class="setinput_style1 blue"
+      class="setinput_style blue"
       value="1"
     />
     <span data-xztext="_秒"></span>
   </p>
 
   <p class="option" data-no="56">
-    <span class="has_tip settingNameStyle1" data-xztip="_下载间隔的说明">
+    <span
+      class="has_tip settingNameStyle optionName"
+      data-xztip="_下载间隔的说明"
+    >
       <span data-xztext="_下载间隔"></span>
       <span class="gray"> ? </span>
     </span>
@@ -666,7 +716,7 @@
     <input
       type="text"
       name="downloadInterval"
-      class="setinput_style1 blue"
+      class="setinput_style blue"
       value="1"
     />
     <span data-xztext="_秒"></span>
@@ -674,7 +724,7 @@
 
   <p class="option" data-no="62">
     <span
-      class="settingNameStyle1"
+      class="settingNameStyle optionName"
       data-xztext="_文件名重复时的处理方式"
     ></span>
     <input
@@ -685,7 +735,7 @@
       value="uniquify"
       checked
     />
-    <span class="beautify_radio" tabindex="0"></span>
+    <span class="beautify_radio"></span>
     <label for="conflictAction1" data-xztext="_添加序号"></label>
     <input
       type="radio"
@@ -694,7 +744,7 @@
       class="need_beautify radio"
       value="overwrite"
     />
-    <span class="beautify_radio" tabindex="0"></span>
+    <span class="beautify_radio"></span>
     <label for="conflictAction2" data-xztext="_覆盖已有文件"></label>
     <input
       type="radio"
@@ -703,7 +753,7 @@
       class="need_beautify radio"
       value="prompt"
     />
-    <span class="beautify_radio" tabindex="0"></span>
+    <span class="beautify_radio"></span>
     <label for="conflictAction3" data-xztext="_手动处理"></label>
     <button
       type="button"
@@ -715,7 +765,7 @@
   </p>
 
   <p class="option" data-no="58">
-    <span class="settingNameStyle1">
+    <span class="settingNameStyle optionName">
       <span data-xztext="_每天下载的文件大小限制"></span>
     </span>
     <input
@@ -724,13 +774,13 @@
       class="need_beautify checkbox_switch"
       checked
     />
-    <span class="beautify_switch" tabindex="0"></span>
+    <span class="beautify_switch"></span>
 
     <span class="subOptionWrap" data-show="totalDownloadLimitSwitch">
       <input
         type="text"
         name="totalDownloadLimit"
-        class="setinput_style1 blue"
+        class="setinput_style blue"
         value="10"
       />
       <span>GiB</span>
@@ -751,7 +801,7 @@
   </p>
 
   <p class="option" data-no="28">
-    <span class="settingNameStyle1">
+    <span class="settingNameStyle optionName">
       <span data-xztext="_不下载重复文件"></span>
     </span>
     <input
@@ -759,7 +809,7 @@
       name="deduplication"
       class="need_beautify checkbox_switch"
     />
-    <span class="beautify_switch" tabindex="0"></span>
+    <span class="beautify_switch"></span>
     <span class="subOptionWrap" data-show="deduplication">
       <button
         class="textButton gray"
@@ -790,7 +840,10 @@
   </p>
 
   <p class="option" data-no="18">
-    <span class="has_tip settingNameStyle1" data-xztip="_统一网址格式的说明">
+    <span
+      class="has_tip settingNameStyle optionName"
+      data-xztip="_统一网址格式的说明"
+    >
       <span data-xztext="_统一网址格式"></span>
       <span class="gray"> ? </span>
     </span>
@@ -804,23 +857,26 @@
   </p>
 
   <p class="option" data-no="53">
-    <span class="settingNameStyle1" data-xztext="_高亮显示关键字"></span>
+    <span
+      class="settingNameStyle optionName"
+      data-xztext="_高亮显示关键字"
+    ></span>
     <input
       type="checkbox"
       name="boldKeywords"
       class="need_beautify checkbox_switch"
     />
-    <span class="beautify_switch" tabindex="0"></span>
+    <span class="beautify_switch"></span>
   </p>
 
   <p class="option" data-no="41">
-    <span class="settingNameStyle1" data-xztext="_背景图片"> </span>
+    <span class="settingNameStyle optionName" data-xztext="_背景图片"> </span>
     <input
       type="checkbox"
       name="bgDisplay"
       class="need_beautify checkbox_switch"
     />
-    <span class="beautify_switch" tabindex="0"></span>
+    <span class="beautify_switch"></span>
 
     <span class="subOptionWrap" data-show="bgDisplay">
       <button
@@ -846,7 +902,7 @@
         value="center"
         checked
       />
-      <span class="beautify_radio" tabindex="0"></span>
+      <span class="beautify_radio"></span>
       <label for="bgPosition1" data-xztext="_居中"></label>
       <input
         type="radio"
@@ -855,7 +911,7 @@
         class="need_beautify radio"
         value="top"
       />
-      <span class="beautify_radio" tabindex="0"></span>
+      <span class="beautify_radio"></span>
       <label for="bgPosition2" data-xztext="_顶部"></label>
       <span data-xztext="_不透明度"></span>&nbsp;
       <input name="bgOpacity" type="range" />
@@ -863,7 +919,7 @@
   </p>
 
   <p class="option" data-no="60">
-    <span class="settingNameStyle1" data-xztext="_颜色主题"></span>
+    <span class="settingNameStyle optionName" data-xztext="_颜色主题"></span>
     <input
       type="radio"
       name="theme"
@@ -872,7 +928,7 @@
       value="auto"
       checked
     />
-    <span class="beautify_radio" tabindex="0"></span>
+    <span class="beautify_radio"></span>
     <label for="theme1" data-xztext="_自动检测"></label>
     <input
       type="radio"
@@ -881,7 +937,7 @@
       class="need_beautify radio"
       value="white"
     />
-    <span class="beautify_radio" tabindex="0"></span>
+    <span class="beautify_radio"></span>
     <label for="theme2">White</label>
     <input
       type="radio"
@@ -890,12 +946,14 @@
       class="need_beautify radio"
       value="dark"
     />
-    <span class="beautify_radio" tabindex="0"></span>
+    <span class="beautify_radio"></span>
     <label for="theme3">Dark</label>
   </p>
 
   <p class="option" data-no="32">
-    <span class="settingNameStyle1"><span class="key">Language</span></span>
+    <span class="settingNameStyle optionName"
+      ><span class="key">Language</span></span
+    >
     <input
       type="radio"
       name="userSetLang"
@@ -904,7 +962,7 @@
       value="auto"
       checked
     />
-    <span class="beautify_radio" tabindex="0"></span>
+    <span class="beautify_radio"></span>
     <label for="userSetLang1" data-xztext="_自动检测"></label>
     <input
       type="radio"
@@ -913,7 +971,7 @@
       class="need_beautify radio"
       value="zh-cn"
     />
-    <span class="beautify_radio" tabindex="0"></span>
+    <span class="beautify_radio"></span>
     <label for="userSetLang2">简体中文</label>
     <input
       type="radio"
@@ -922,7 +980,7 @@
       class="need_beautify radio"
       value="zh-tw"
     />
-    <span class="beautify_radio" tabindex="0"></span>
+    <span class="beautify_radio"></span>
     <label for="userSetLang3">繁體中文</label>
     <input
       type="radio"
@@ -931,7 +989,7 @@
       class="need_beautify radio"
       value="ja"
     />
-    <span class="beautify_radio" tabindex="0"></span>
+    <span class="beautify_radio"></span>
     <label for="userSetLang4">日本語</label>
     <input
       type="radio"
@@ -940,7 +998,7 @@
       class="need_beautify radio"
       value="en"
     />
-    <span class="beautify_radio" tabindex="0"></span>
+    <span class="beautify_radio"></span>
     <label for="userSetLang5">English</label>
     <input
       type="radio"
@@ -949,7 +1007,7 @@
       class="need_beautify radio"
       value="ko"
     />
-    <span class="beautify_radio" tabindex="0"></span>
+    <span class="beautify_radio"></span>
     <label for="userSetLang6">한국어</label>
     <input
       type="radio"
@@ -958,12 +1016,12 @@
       class="need_beautify radio"
       value="ru"
     />
-    <span class="beautify_radio" tabindex="0"></span>
+    <span class="beautify_radio"></span>
     <label for="userSetLang7">Русский</label>
   </p>
 
   <p class="option" data-no="37">
-    <span class="settingNameStyle1" data-xztext="_管理设置"></span>
+    <span class="settingNameStyle optionName" data-xztext="_管理设置"></span>
     <button
       class="textButton gray"
       type="button"
@@ -985,7 +1043,10 @@
   </p>
 
   <p class="option" data-no="51">
-    <span class="has_tip settingNameStyle1" data-xztip="_显示高级设置说明">
+    <span
+      class="has_tip settingNameStyle optionName"
+      data-xztip="_显示高级设置说明"
+    >
       <span data-xztext="_显示高级设置"></span>
       <span class="gray"> ? </span></span
     >
@@ -994,6 +1055,6 @@
       name="showAdvancedSettings"
       class="need_beautify checkbox_switch"
     />
-    <span class="beautify_switch" tabindex="0"></span>
+    <span class="beautify_switch"></span>
   </p>
 </form>
