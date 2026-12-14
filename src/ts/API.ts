@@ -31,6 +31,7 @@ class API {
     return new Promise((resolve, reject) => {
       fetch(url, {
         method: 'get',
+        mode: 'cors',
         credentials: 'include',
       })
         .then((response) => {
