@@ -140,13 +140,23 @@ async function downloadFile(msg: any, sender: browser.Runtime.MessageSender) {
   // 开始下载。downloads.download 失败时（例如文件名非法）会抛出错误，
   // 需要捕获，避免异步监听器抛错，导致发送方收到未处理的 Promise 拒绝
   try {
-    // id 是浏览器新建立的下载任务的 id
-    const id = await browser.downloads.download({
+    const options: browser.Downloads.DownloadOptionsType = {
       url: downloadUrl,
       filename: msg.fileName,
       conflictAction: msg.conflictAction || 'uniquify',
       saveAs: false,
-    })
+    }
+    // Firefox 的身份标签页使用独立的 Cookie 容器；隐私窗口沿用原有方式
+    if (
+      Config.isFirefox &&
+      !sender.tab?.incognito &&
+      sender.tab?.cookieStoreId
+    ) {
+      options.cookieStoreId = sender.tab.cookieStoreId
+    }
+
+    // id 是浏览器新建立的下载任务的 id
+    const id = await browser.downloads.download(options)
     dlData[id] = {
       url: msg.fileUrl,
       id: msg.id,

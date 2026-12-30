@@ -21,6 +21,16 @@ https://github.com/xuejianxianzun/PixivFanboxDownloader/issues/97
 
 目前只观察到切换 IP 后可能触发重新验证，尚不能确定 Fanbox 是否将验证状态与 IP 绑定。
 
+### 🐞修复问题：在 Firefox 的身份标签页里下载时，可能会下载失败
+
+https://github.com/xuejianxianzun/PixivFanboxDownloader/issues/96
+
+Firefox 的身份标签页使用独立的 Cookie。之前下载器把文件交给 Firefox 下载时，没有指定使用该身份标签页的 Cookie，因此 Firefox 会使用主身份的 Cookie 来下载。如果主身份没有某个文件的下载权限，这个文件就会出现 `SERVER_FORBIDDEN` 错误并下载失败。
+
+现在下载器修复了此问题：在 Firefox 里下载时，下载器会告诉浏览器使用对应的 `cookieStoreId`。
+
+为此需要新增 `cookies` 权限用来传递身份的容器标识；下载器不会读取或修改 Cookie 内容。
+
 # 5.1.1 2026-10-26
 
 ### 💡新增提示：在无痕（隐私）窗口里，浏览器无法下载 Fanbox 的付费资源，会导致下载失败
