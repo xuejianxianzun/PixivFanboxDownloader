@@ -296,6 +296,7 @@ abstract class InitPageBase {
         log.error((error as Error).message)
       }
       log.error(lang.transl('_请求失败下载器会重试这个请求'))
+      log.error(`Failed Post: ${postId}`)
       crawlInterval.addTime('long')
       this.fetchPost(postId)
     }

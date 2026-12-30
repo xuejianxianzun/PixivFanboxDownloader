@@ -2,6 +2,7 @@ import { DonwloadListData } from './download/DownloadType'
 import { totalDownload } from './TotalDownload'
 import browser from 'webextension-polyfill'
 import { Config } from './Config'
+import { fanboxVerificationBackground } from './FanboxVerificationBackground'
 
 // 当点击扩展图标时，显示/隐藏下载面板
 browser.action.onClicked.addListener(function (tab) {
@@ -60,6 +61,8 @@ browser.runtime.onMessage.addListener(function (
     // 使用 a 标签下载文件后，下载不会经过 downloads API，也不会触发下面的 onChanged 事件。
     // 所以这里模拟一个下载成功的消息返回给前台，使下载流程得以继续
     return simulateDownloaded(msg, sender)
+  } else if (msg.msg === 'verify_fanbox_pop') {
+    return fanboxVerificationBackground.verify(msg.redirectTo, sender)
   }
 })
 

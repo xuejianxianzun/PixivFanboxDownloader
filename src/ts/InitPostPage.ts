@@ -45,10 +45,9 @@ class InitPostPage extends InitPageBase {
   protected async fetchPost() {
     await crawlInterval.wait()
 
+    const url = Utils.getURLPathField(window.location.pathname, 'posts')
     try {
-      const data = await API.getPost(
-        Utils.getURLPathField(window.location.pathname, 'posts'),
-      )
+      const data = await API.getPost(url)
       crawlInterval.addTime()
       await this.fetchAllComments(data.body.post || data.body)
       this.afterFetchPost(data)

@@ -1303,6 +1303,174 @@ class Config {
 
 /***/ }),
 
+/***/ "./src/ts/FanboxVerificationBackground.ts":
+/*!************************************************!*\
+  !*** ./src/ts/FanboxVerificationBackground.ts ***!
+  \************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   fanboxVerificationBackground: () => (/* binding */ fanboxVerificationBackground)
+/* harmony export */ });
+/* harmony import */ var webextension_polyfill__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! webextension-polyfill */ "./node_modules/webextension-polyfill/dist/browser-polyfill.js");
+/* harmony import */ var webextension_polyfill__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(webextension_polyfill__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _Config__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./Config */ "./src/ts/Config.ts");
+
+
+/** 通过后台标签页执行 Fanbox 官方验证 */
+class FanboxVerificationBackground {
+    /** 同一浏览器会话只执行一个验证任务 */
+    pending = new Map();
+    /** 等待时间短于 Chrome Service Worker 的空闲回收时间 */
+    timeout = 25000;
+    /** 校验验证地址，并合并同一会话中的并发请求 */
+    verify(redirectTo, sender) {
+        const url = this.getVerificationURL(redirectTo);
+        const sourceTab = sender.tab;
+        if (!url ||
+            sourceTab?.id === undefined ||
+            sourceTab.windowId === undefined ||
+            sourceTab.windowId < 0) {
+            return Promise.resolve(false);
+        }
+        const store = sourceTab.cookieStoreId ||
+            (_Config__WEBPACK_IMPORTED_MODULE_1__.Config.isFirefox ? `tab-${sourceTab.id}` : 'default');
+        const key = `${sourceTab.incognito ? 'private' : 'normal'}:${store}`;
+        const existing = this.pending.get(key);
+        if (existing) {
+            return existing;
+        }
+        const pending = this.openVerificationTab(url, sourceTab.id, sourceTab.windowId)
+            .catch(() => false)
+            .finally(() => {
+            if (this.pending.get(key) === pending) {
+                this.pending.delete(key);
+            }
+        });
+        this.pending.set(key, pending);
+        return pending;
+    }
+    /** 只允许打开 Fanbox 官方的 PoP 验证页面 */
+    getVerificationURL(redirectTo) {
+        if (typeof redirectTo !== 'string') {
+            return null;
+        }
+        try {
+            const url = new URL(redirectTo, 'https://www.fanbox.cc');
+            if (url.origin !== 'https://www.fanbox.cc' ||
+                url.pathname !== '/pop' ||
+                url.username ||
+                url.password) {
+                return null;
+            }
+            return url.href;
+        }
+        catch {
+            return null;
+        }
+    }
+    /** 在原标签页所属窗口和容器中打开验证页面 */
+    async openVerificationTab(url, sourceTabId, windowId) {
+        const activatedTabs = new Set();
+        const onActivated = (info) => {
+            if (info.windowId === windowId) {
+                activatedTabs.add(info.tabId);
+            }
+        };
+        webextension_polyfill__WEBPACK_IMPORTED_MODULE_0___default().tabs.onActivated.addListener(onActivated);
+        let tabId;
+        let initiallyActive = false;
+        try {
+            const tab = await webextension_polyfill__WEBPACK_IMPORTED_MODULE_0___default().tabs.create({
+                url,
+                active: false,
+                windowId,
+                openerTabId: sourceTabId,
+            });
+            tabId = tab.id;
+            if (tabId === undefined) {
+                return false;
+            }
+            initiallyActive = tab.active;
+            return await this.waitForVerification(tabId);
+        }
+        finally {
+            try {
+                if (tabId !== undefined) {
+                    const current = await webextension_polyfill__WEBPACK_IMPORTED_MODULE_0___default().tabs.get(tabId);
+                    if (!initiallyActive &&
+                        !activatedTabs.has(tabId) &&
+                        !current.active) {
+                        await webextension_polyfill__WEBPACK_IMPORTED_MODULE_0___default().tabs.remove(tabId);
+                    }
+                }
+            }
+            catch {
+                // 用户可能已经关闭了验证标签页
+            }
+            finally {
+                webextension_polyfill__WEBPACK_IMPORTED_MODULE_0___default().tabs.onActivated.removeListener(onActivated);
+            }
+        }
+    }
+    /** 等待验证页跳转，无需等待跳转后的页面完全加载；超时后也让原请求重试一次 */
+    waitForVerification(tabId) {
+        return new Promise((resolve) => {
+            let finished = false;
+            const finish = (result) => {
+                if (finished) {
+                    return;
+                }
+                finished = true;
+                clearTimeout(timer);
+                webextension_polyfill__WEBPACK_IMPORTED_MODULE_0___default().tabs.onUpdated.removeListener(onUpdated);
+                webextension_polyfill__WEBPACK_IMPORTED_MODULE_0___default().tabs.onRemoved.removeListener(onRemoved);
+                resolve(result);
+            };
+            const checkTab = (tab, url = tab.url) => {
+                if (!url) {
+                    return;
+                }
+                try {
+                    const current = new URL(url);
+                    if (current.origin === 'https://www.fanbox.cc' &&
+                        current.pathname.replace(/\/+$/, '') !== '/pop') {
+                        finish(true);
+                    }
+                }
+                catch {
+                    // 页面地址尚未准备好
+                }
+            };
+            const onUpdated = (updatedTabId, change, tab) => {
+                if (updatedTabId === tabId) {
+                    checkTab(tab, change.url || tab.url);
+                }
+            };
+            const onRemoved = (removedTabId) => {
+                if (removedTabId === tabId) {
+                    finish(false);
+                }
+            };
+            const timer = setTimeout(() => finish(true), this.timeout);
+            webextension_polyfill__WEBPACK_IMPORTED_MODULE_0___default().tabs.onUpdated.addListener(onUpdated);
+            webextension_polyfill__WEBPACK_IMPORTED_MODULE_0___default().tabs.onRemoved.addListener(onRemoved);
+            webextension_polyfill__WEBPACK_IMPORTED_MODULE_0___default().tabs
+                .get(tabId)
+                .then(checkTab)
+                .catch(() => finish(false));
+        });
+    }
+}
+/** 后台验证管理器 */
+const fanboxVerificationBackground = new FanboxVerificationBackground();
+
+
+
+/***/ }),
+
 /***/ "./src/ts/TotalDownload.ts":
 /*!*********************************!*\
   !*** ./src/ts/TotalDownload.ts ***!
@@ -1498,6 +1666,8 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var webextension_polyfill__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! webextension-polyfill */ "./node_modules/webextension-polyfill/dist/browser-polyfill.js");
 /* harmony import */ var webextension_polyfill__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(webextension_polyfill__WEBPACK_IMPORTED_MODULE_1__);
 /* harmony import */ var _Config__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./Config */ "./src/ts/Config.ts");
+/* harmony import */ var _FanboxVerificationBackground__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./FanboxVerificationBackground */ "./src/ts/FanboxVerificationBackground.ts");
+
 
 
 
@@ -1543,6 +1713,9 @@ webextension_polyfill__WEBPACK_IMPORTED_MODULE_1___default().runtime.onMessage.a
         // 使用 a 标签下载文件后，下载不会经过 downloads API，也不会触发下面的 onChanged 事件。
         // 所以这里模拟一个下载成功的消息返回给前台，使下载流程得以继续
         return simulateDownloaded(msg, sender);
+    }
+    else if (msg.msg === 'verify_fanbox_pop') {
+        return _FanboxVerificationBackground__WEBPACK_IMPORTED_MODULE_3__.fanboxVerificationBackground.verify(msg.redirectTo, sender);
     }
 });
 // 解析实际用于下载的 URL 或数据。

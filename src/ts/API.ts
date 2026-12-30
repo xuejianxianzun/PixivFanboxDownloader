@@ -1,5 +1,4 @@
 // api 类
-// 只依赖 Config（用于判断浏览器类型），可独立使用
 import {
   Post,
   PostList,
@@ -11,6 +10,8 @@ import {
   CommentData,
 } from './CrawlResult.d'
 import { Config } from './Config'
+import { crawlInterval } from './CrawlInterval'
+import { fanboxVerification } from './FanboxVerification'
 
 class API {
   // 组装 url 的查询参数。当该参数有值时，将其添加到 url 里
@@ -25,40 +26,72 @@ class API {
     return temp.toString()
   }
 
-  // 通用的请求流程
-  // 发送 get 请求，返回 json 数据，抛出异常
-  static request<T>(url: string): Promise<T> {
-    return new Promise((resolve, reject) => {
-      fetch(url, {
+  /** 发送 GET 请求；遇到 Fanbox PoP 验证时完成验证后重试一次 */
+  static async request<T>(url: string): Promise<T> {
+    let response = await this.fetch(url)
+    const redirect = await fanboxVerification.getRedirect(response, url)
+    if (redirect !== undefined && fanboxVerification.canVerify()) {
+      if (redirect !== null) {
+        crawlInterval.addTime()
+        if (await fanboxVerification.verify(redirect)) {
+          await crawlInterval.wait()
+          response = await this.fetch(url)
+          if (response.ok) {
+            fanboxVerification.verified()
+          } else if (
+            (await fanboxVerification.getRedirect(response, url)) !== undefined
+          ) {
+            fanboxVerification.failed(url)
+          }
+        } else {
+          fanboxVerification.failed(url)
+        }
+      } else {
+        fanboxVerification.failed(url)
+      }
+    }
+
+    if (!response.ok) {
+      throw {
+        status: response.status,
+        statusText: response.statusText,
+        message: `HTTP error: ${response.status} ${response.statusText}`,
+      }
+    }
+
+    try {
+      const data: T = await response.json()
+      const cloned = API.cloneData<T>(data)
+      fanboxVerification.requestSucceeded(url)
+      return cloned
+    } catch (error) {
+      throw this.fetchError(error)
+    }
+  }
+
+  /** 发送包含登录状态的请求 */
+  private static async fetch(url: string): Promise<Response> {
+    try {
+      return await fetch(url, {
         method: 'get',
+        mode: 'cors',
         credentials: 'include',
       })
-        .then((response) => {
-          if (response.ok) {
-            return response.json().then((data) => {
-              // 拷贝成内容脚本自己的对象后再返回，见 cloneData 的说明
-              resolve(API.cloneData<T>(data))
-            })
-          } else {
-            // HTTP 状态码错误
-            reject({
-              status: response.status,
-              statusText: response.statusText,
-              message: `HTTP error: ${response.status} ${response.statusText}`,
-            })
-          }
-        })
-        .catch((error) => {
-          // 第二种异常，请求失败
-          // fanbox 的 429 错误会触发请求失败
-          // Uncaught (in promise) TypeError: Failed to fetch
-          reject({
-            message: `Fetch failed: ${error.message}`,
-            error,
-          })
-          // 发生 429 错误时，返回的错误信息如下面的 error 所示
-        })
-    })
+    } catch (error) {
+      throw this.fetchError(error)
+    }
+  }
+
+  /** 保持网络异常和 JSON 解析异常原有的错误格式 */
+  private static fetchError(error: unknown) {
+    const message =
+      error && typeof error === 'object' && 'message' in error
+        ? String(error.message)
+        : String(error)
+    return {
+      message: `Fetch failed: ${message}`,
+      error,
+    }
   }
 
   private error = {

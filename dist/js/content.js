@@ -1244,6 +1244,10 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   API: () => (/* binding */ API)
 /* harmony export */ });
 /* harmony import */ var _Config__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Config */ "./src/ts/Config.ts");
+/* harmony import */ var _CrawlInterval__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./CrawlInterval */ "./src/ts/CrawlInterval.ts");
+/* harmony import */ var _FanboxVerification__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./FanboxVerification */ "./src/ts/FanboxVerification.ts");
+
+
 
 class API {
     // 组装 url 的查询参数。当该参数有值时，将其添加到 url 里
@@ -1254,41 +1258,70 @@ class API {
         }
         return temp.toString();
     }
-    // 通用的请求流程
-    // 发送 get 请求，返回 json 数据，抛出异常
-    static request(url) {
-        return new Promise((resolve, reject) => {
-            fetch(url, {
-                method: 'get',
-                credentials: 'include',
-            })
-                .then((response) => {
-                if (response.ok) {
-                    return response.json().then((data) => {
-                        // 拷贝成内容脚本自己的对象后再返回，见 cloneData 的说明
-                        resolve(API.cloneData(data));
-                    });
+    /** 发送 GET 请求；遇到 Fanbox PoP 验证时完成验证后重试一次 */
+    static async request(url) {
+        let response = await this.fetch(url);
+        const redirect = await _FanboxVerification__WEBPACK_IMPORTED_MODULE_2__.fanboxVerification.getRedirect(response, url);
+        if (redirect !== undefined && _FanboxVerification__WEBPACK_IMPORTED_MODULE_2__.fanboxVerification.canVerify()) {
+            if (redirect !== null) {
+                _CrawlInterval__WEBPACK_IMPORTED_MODULE_1__.crawlInterval.addTime();
+                if (await _FanboxVerification__WEBPACK_IMPORTED_MODULE_2__.fanboxVerification.verify(redirect)) {
+                    await _CrawlInterval__WEBPACK_IMPORTED_MODULE_1__.crawlInterval.wait();
+                    response = await this.fetch(url);
+                    if (response.ok) {
+                        _FanboxVerification__WEBPACK_IMPORTED_MODULE_2__.fanboxVerification.verified();
+                    }
+                    else if ((await _FanboxVerification__WEBPACK_IMPORTED_MODULE_2__.fanboxVerification.getRedirect(response, url)) !== undefined) {
+                        _FanboxVerification__WEBPACK_IMPORTED_MODULE_2__.fanboxVerification.failed(url);
+                    }
                 }
                 else {
-                    // HTTP 状态码错误
-                    reject({
-                        status: response.status,
-                        statusText: response.statusText,
-                        message: `HTTP error: ${response.status} ${response.statusText}`,
-                    });
+                    _FanboxVerification__WEBPACK_IMPORTED_MODULE_2__.fanboxVerification.failed(url);
                 }
-            })
-                .catch((error) => {
-                // 第二种异常，请求失败
-                // fanbox 的 429 错误会触发请求失败
-                // Uncaught (in promise) TypeError: Failed to fetch
-                reject({
-                    message: `Fetch failed: ${error.message}`,
-                    error,
-                });
-                // 发生 429 错误时，返回的错误信息如下面的 error 所示
+            }
+            else {
+                _FanboxVerification__WEBPACK_IMPORTED_MODULE_2__.fanboxVerification.failed(url);
+            }
+        }
+        if (!response.ok) {
+            throw {
+                status: response.status,
+                statusText: response.statusText,
+                message: `HTTP error: ${response.status} ${response.statusText}`,
+            };
+        }
+        try {
+            const data = await response.json();
+            const cloned = API.cloneData(data);
+            _FanboxVerification__WEBPACK_IMPORTED_MODULE_2__.fanboxVerification.requestSucceeded(url);
+            return cloned;
+        }
+        catch (error) {
+            throw this.fetchError(error);
+        }
+    }
+    /** 发送包含登录状态的请求 */
+    static async fetch(url) {
+        try {
+            return await fetch(url, {
+                method: 'get',
+                mode: 'cors',
+                credentials: 'include',
             });
-        });
+        }
+        catch (error) {
+            throw this.fetchError(error);
+        }
+    }
+    /** 保持网络异常和 JSON 解析异常原有的错误格式 */
+    static fetchError(error) {
+        const message = error && typeof error === 'object' && 'message' in error
+            ? String(error.message)
+            : String(error);
+        return {
+            message: `Fetch failed: ${message}`,
+            error,
+        };
     }
     error = {
         message: 'Fetch failed: Failed to fetch',
@@ -2156,6 +2189,136 @@ class EVENT {
     }
 }
 const EVT = new EVENT();
+
+
+
+/***/ }),
+
+/***/ "./src/ts/FanboxVerification.ts":
+/*!**************************************!*\
+  !*** ./src/ts/FanboxVerification.ts ***!
+  \**************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   fanboxVerification: () => (/* binding */ fanboxVerification)
+/* harmony export */ });
+/* harmony import */ var webextension_polyfill__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! webextension-polyfill */ "./node_modules/webextension-polyfill/dist/browser-polyfill.js");
+/* harmony import */ var webextension_polyfill__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(webextension_polyfill__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _EVT__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./EVT */ "./src/ts/EVT.ts");
+/* harmony import */ var _Lang__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./Lang */ "./src/ts/Lang.ts");
+/* harmony import */ var _Log__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./Log */ "./src/ts/Log.ts");
+
+
+
+
+/** 在内容脚本中协调 Fanbox 官方验证 */
+class FanboxVerification {
+    /** 当前页面正在进行的验证 */
+    pending = null;
+    /** 本次抓取中自动验证失败的请求 */
+    failedRequest = null;
+    /** 开始新抓取时重置失败状态 */
+    constructor() {
+        window.addEventListener(_EVT__WEBPACK_IMPORTED_MODULE_1__.EVT.list.crawlStart, () => {
+            this.failedRequest = null;
+        });
+    }
+    /** 读取 Fanbox PoP 验证错误；非此错误返回 undefined，缺少验证地址返回 null */
+    async getRedirect(response, requestUrl) {
+        if (response.status !== 403) {
+            return undefined;
+        }
+        try {
+            if (new URL(requestUrl).origin !== 'https://api.fanbox.cc') {
+                return undefined;
+            }
+            const data = await response.json();
+            if (!data || typeof data !== 'object') {
+                return undefined;
+            }
+            const error = data;
+            if (error.error !== 'pop_signature_required') {
+                return undefined;
+            }
+            if (!error.body || typeof error.body !== 'object') {
+                return null;
+            }
+            const body = error.body;
+            return typeof body.redirectTo === 'string' && body.redirectTo
+                ? body.redirectTo
+                : null;
+        }
+        catch {
+            return undefined;
+        }
+    }
+    /** 验证失败后，本次抓取不再反复打开验证页面 */
+    canVerify() {
+        return this.failedRequest === null;
+    }
+    /** 请求后台在同一浏览器会话中打开官方验证页面 */
+    async verify(redirectTo) {
+        if (this.pending) {
+            return this.pending;
+        }
+        _Log__WEBPACK_IMPORTED_MODULE_3__.log.warning(_Lang__WEBPACK_IMPORTED_MODULE_2__.lang.transl('_正在自动完成Fanbox验证'));
+        const pending = this.sendVerificationRequest(redirectTo);
+        this.pending = pending;
+        try {
+            return await pending;
+        }
+        finally {
+            if (this.pending === pending) {
+                this.pending = null;
+            }
+        }
+    }
+    /** 限制后台响应时间，避免消息丢失时一直等待 */
+    async sendVerificationRequest(redirectTo) {
+        let timer = 0;
+        try {
+            const result = await Promise.race([
+                webextension_polyfill__WEBPACK_IMPORTED_MODULE_0___default().runtime.sendMessage({
+                    msg: 'verify_fanbox_pop',
+                    redirectTo,
+                }),
+                new Promise((resolve) => {
+                    timer = window.setTimeout(() => resolve(false), 35000);
+                }),
+            ]);
+            return result === true;
+        }
+        catch {
+            return false;
+        }
+        finally {
+            window.clearTimeout(timer);
+        }
+    }
+    /** 自动验证后请求成功 */
+    verified() {
+        _Log__WEBPACK_IMPORTED_MODULE_3__.log.success(_Lang__WEBPACK_IMPORTED_MODULE_2__.lang.transl('_Fanbox验证完成'));
+    }
+    /** 自动验证失败时提示用户，并避免重复打开标签页 */
+    failed(requestUrl) {
+        if (this.failedRequest !== null) {
+            return;
+        }
+        this.failedRequest = requestUrl;
+        _Log__WEBPACK_IMPORTED_MODULE_3__.log.warning(_Lang__WEBPACK_IMPORTED_MODULE_2__.lang.transl('_Fanbox自动验证未完成'));
+    }
+    /** 用户手动完成验证后，允许后续请求再次自动验证 */
+    requestSucceeded(requestUrl) {
+        if (this.failedRequest === requestUrl) {
+            this.failedRequest = null;
+        }
+    }
+}
+/** 当前页面的验证管理器 */
+const fanboxVerification = new FanboxVerification();
 
 
 
@@ -3156,6 +3319,7 @@ class InitPageBase {
                 _Log__WEBPACK_IMPORTED_MODULE_4__.log.error(error.message);
             }
             _Log__WEBPACK_IMPORTED_MODULE_4__.log.error(_Lang__WEBPACK_IMPORTED_MODULE_0__.lang.transl('_请求失败下载器会重试这个请求'));
+            _Log__WEBPACK_IMPORTED_MODULE_4__.log.error(`Failed Post: ${postId}`);
             _CrawlInterval__WEBPACK_IMPORTED_MODULE_12__.crawlInterval.addTime('long');
             this.fetchPost(postId);
         }
@@ -3395,8 +3559,9 @@ class InitPostPage extends _InitPageBase__WEBPACK_IMPORTED_MODULE_3__.InitPageBa
     }
     async fetchPost() {
         await _CrawlInterval__WEBPACK_IMPORTED_MODULE_9__.crawlInterval.wait();
+        const url = _utils_Utils__WEBPACK_IMPORTED_MODULE_5__.Utils.getURLPathField(window.location.pathname, 'posts');
         try {
-            const data = await _API__WEBPACK_IMPORTED_MODULE_4__.API.getPost(_utils_Utils__WEBPACK_IMPORTED_MODULE_5__.Utils.getURLPathField(window.location.pathname, 'posts'));
+            const data = await _API__WEBPACK_IMPORTED_MODULE_4__.API.getPost(url);
             _CrawlInterval__WEBPACK_IMPORTED_MODULE_9__.crawlInterval.addTime();
             await this.fetchAllComments(data.body.post || data.body);
             this.afterFetchPost(data);
@@ -10357,6 +10522,30 @@ Because the downloader will be upgraded to Manifest version 3 in the near future
         `リクエストが失敗しました。ダウンローダーがリクエストを再試行するため、手動処理は必要ありません。`,
         `요청이 실패했습니다. 다운로더가 요청을 다시 시도하며, 수동 처리는 필요하지 않습니다.`,
         `Запрос не удался. Загрузчик повторит запрос, ручная обработка не требуется.`,
+    ],
+    _正在自动完成Fanbox验证: [
+        `正在自动完成 Fanbox 验证，请稍候。`,
+        `正在自動完成 Fanbox 驗證，請稍候。`,
+        `Completing Fanbox verification automatically. Please wait.`,
+        `Fanbox の認証を自動的に完了しています。しばらくお待ちください。`,
+        `Fanbox 인증을 자동으로 진행하고 있습니다. 잠시 기다려 주세요.`,
+        `Автоматически выполняется проверка Fanbox. Пожалуйста, подождите.`,
+    ],
+    _Fanbox验证完成: [
+        `Fanbox 验证完成。`,
+        `Fanbox 驗證完成。`,
+        `Fanbox verification completed.`,
+        `Fanbox の認証が完了しました。`,
+        `Fanbox 인증이 완료되었습니다.`,
+        `Проверка Fanbox завершена.`,
+    ],
+    _Fanbox自动验证未完成: [
+        `Fanbox 自动验证未完成。如果持续失败，请您手动打开一篇投稿（即点击一篇文章）来完成验证，然后回到该页面重新抓取。`,
+        `Fanbox 自動驗證未完成。如果持續失敗，請手動開啟一篇投稿（即點擊一篇文章）來完成驗證，然後回到此頁面重新抓取。`,
+        `Automatic Fanbox verification could not be completed. If the problem persists, manually open a post (that is, click an article) to complete the verification, then return to this page and start crawling again.`,
+        `Fanbox の自動認証を完了できませんでした。失敗が続く場合は、いずれかの投稿を手動で開いて（記事をクリックして）認証を完了し、その後このページに戻って再度クロールしてください。`,
+        `Fanbox 자동 인증을 완료하지 못했습니다. 문제가 계속되면 게시물 하나를 직접 열어(게시글을 클릭하여) 인증을 완료한 다음 이 페이지로 돌아와 다시 크롤링해 주세요.`,
+        `Не удалось автоматически пройти проверку Fanbox. Если проблема сохраняется, вручную откройте любую публикацию (то есть нажмите на статью), чтобы завершить проверку, затем вернитесь на эту страницу и снова запустите сканирование.`,
     ],
     _每天下载的文件大小限制: [
         `每天下载的文件<span class="key">大小</span>限制`,
