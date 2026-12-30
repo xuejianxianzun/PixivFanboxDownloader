@@ -1656,7 +1656,6 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _Theme__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ./Theme */ "./src/ts/Theme.ts");
 /* harmony import */ var webextension_polyfill__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! webextension-polyfill */ "./node_modules/webextension-polyfill/dist/browser-polyfill.js");
 /* harmony import */ var webextension_polyfill__WEBPACK_IMPORTED_MODULE_9___default = /*#__PURE__*/__webpack_require__.n(webextension_polyfill__WEBPACK_IMPORTED_MODULE_9__);
-// 用户界面
 
 
 
@@ -4195,7 +4194,7 @@ class MsgBox {
                 this.remove(wrap);
             });
         }
-        document.body.append(wrap);
+        document.body.insertAdjacentElement('beforebegin', wrap);
         btn.focus();
         _BG__WEBPACK_IMPORTED_MODULE_3__.bg.useBG(wrap);
     }
@@ -7051,9 +7050,7 @@ class DownloadControl {
             this.setDownStateText(_Lang__WEBPACK_IMPORTED_MODULE_4__.lang.transl('_下载完毕2'), _Colors__WEBPACK_IMPORTED_MODULE_5__.Colors.textSuccess);
             _Log__WEBPACK_IMPORTED_MODULE_3__.log.success(_Lang__WEBPACK_IMPORTED_MODULE_4__.lang.transl('_下载完毕'));
             _Log__WEBPACK_IMPORTED_MODULE_3__.log.log('');
-            _Toast__WEBPACK_IMPORTED_MODULE_13__.toast.success(_Lang__WEBPACK_IMPORTED_MODULE_4__.lang.transl('_下载完毕2'), {
-                position: 'topCenter',
-            });
+            _Toast__WEBPACK_IMPORTED_MODULE_13__.toast.success(_Lang__WEBPACK_IMPORTED_MODULE_4__.lang.transl('_下载完毕2'));
         });
     }
     logErrorFileInfo(data) {
@@ -10759,12 +10756,12 @@ Selecting "No" will hide the username.`,
         `Цветовая <span class="key">тема</span>`,
     ],
     _提示可以在release页面查看更新日志: [
-        `你可以在本项目的 <a href="https://github.com/xuejianxianzun/PixivFanboxDownloader/releases" target="_blank">GitHub Releases 页面</a> 查看更新日志（中文）。`,
-        `你可以在本項目的 <a href="https://github.com/xuejianxianzun/PixivFanboxDownloader/releases" target="_blank">GitHub Releases 頁面</a> 查看更新日誌（中文）。`,
-        `You can view the update log (Chinese) on this project's <a href="https://github.com/xuejianxianzun/PixivFanboxDownloader/releases" target="_blank">GitHub Releases page</a>.`,
-        `本プロジェクトの <a href="https://github.com/xuejianxianzun/PixivFanboxDownloader/releases" target="_blank">GitHub Releases ページ</a> で更新ログ（中国語）を確認できます。`,
-        `본 프로젝트의 <a href="https://github.com/xuejianxianzun/PixivFanboxDownloader/releases" target="_blank">GitHub Releases 페이지</a>에서 업데이트 로그(중국어)를 확인할 수 있습니다.`,
-        `Вы можете просмотреть журнал обновлений (на китайском) на странице <a href="https://github.com/xuejianxianzun/PixivFanboxDownloader/releases" target="_blank">GitHub Releases</a> этого проекта.`,
+        `你可以在本项目的 <a href="https://github.com/xuejianxianzun/PixivFanboxDownloader/releases" target="_blank">GitHub Releases 页面</a> 查看每个版本的更新记录（中文）。`,
+        `你可以在本項目的 <a href="https://github.com/xuejianxianzun/PixivFanboxDownloader/releases" target="_blank">GitHub Releases 頁面</a> 查看每個版本的更新紀錄（中文）。`,
+        `You can view the release notes for each version (in Chinese) on this project's <a href="https://github.com/xuejianxianzun/PixivFanboxDownloader/releases" target="_blank">GitHub Releases page</a>.`,
+        `本プロジェクトの <a href="https://github.com/xuejianxianzun/PixivFanboxDownloader/releases" target="_blank">GitHub Releases ページ</a> で、各バージョンの更新履歴（中国語）を確認できます。`,
+        `본 프로젝트의 <a href="https://github.com/xuejianxianzun/PixivFanboxDownloader/releases" target="_blank">GitHub Releases 페이지</a>에서 각 버전의 업데이트 내역(중국어)을 확인할 수 있습니다.`,
+        `Вы можете просмотреть историю изменений каждой версии (на китайском языке) на странице <a href="https://github.com/xuejianxianzun/PixivFanboxDownloader/releases" target="_blank">GitHub Releases</a> этого проекта.`,
     ],
     _扩展程序升到x版本: [
         `此扩展程序已经升级到 {} 版本。`,
@@ -10795,24 +10792,30 @@ Firefox 브라우저는 Firefox Add-ons에서 설치할 수 있습니다.<br><a 
 Для Firefox его можно установить из Firefox Add-ons:<br><a href="https://addons.mozilla.org/en-US/firefox/addon/powerfulpixivdownloader/" target="_blank">Powerful Pixiv Downloader</a><br>`,
     ],
     _版本更新说明: [
-        `<strong>💡新增提示：在无痕（隐私）窗口里，浏览器无法下载 Fanbox 的付费资源，会导致下载失败</strong><br>
-<strong>🐞修复问题：在 Firefox 上抓取投稿评论时，会导致抓取出错</strong><br>
-<strong>😊在导出下载记录时，文件名里包含 fanbox 标记，这样可以与其他站点的文件区分开来</strong>`,
-        `<strong>💡新增提示：在無痕（隱私）視窗裡，瀏覽器無法下載 Fanbox 的付費資源，會導致下載失敗</strong><br>
-<strong>🐞修復問題：在 Firefox 上擷取投稿評論時，會導致擷取出錯</strong><br>
-<strong>😊在匯出下載紀錄時，檔名裡包含 fanbox 標記，這樣可以與其他網站的檔案區分開來</strong>`,
-        `<strong>💡 New tip: in an incognito (private) window, the browser cannot download paid content from Fanbox, and the download will fail</strong><br>
-<strong>🐞 Fixed: crawling post comments on Firefox caused crawling to fail</strong><br>
-<strong>😊 When exporting the download record, the file name now includes a fanbox marker, so it can be distinguished from files from other sites</strong>`,
-        `<strong>💡新しいお知らせ：シークレット（プライベート）ウィンドウでは、ブラウザが Fanbox の有料コンテンツをダウンロードできず、ダウンロードに失敗します</strong><br>
-<strong>🐞不具合を修正：Firefox で投稿のコメントをクロールすると、クロールがエラーになる</strong><br>
-<strong>😊ダウンロード記録をエクスポートするとき、ファイル名に fanbox のマークが含まれるようになりました。これにより、他のサイトのファイルと区別できます</strong>`,
-        `<strong>💡새 안내: 시크릿(비공개) 창에서는 브라우저가 Fanbox의 유료 콘텐츠를 다운로드할 수 없어 다운로드가 실패합니다</strong><br>
-<strong>🐞문제 수정: Firefox에서 게시물 댓글을 크롤링할 때 크롤링 오류가 발생하는 문제</strong><br>
-<strong>😊다운로드 기록을 내보낼 때 파일 이름에 fanbox 표시가 포함되어, 다른 사이트의 파일과 구분할 수 있습니다</strong>`,
-        `<strong>💡Новое уведомление: в окне инкогнито (приватном окне) браузер не может скачать платные материалы Fanbox, и загрузка завершится ошибкой</strong><br>
-<strong>🐞Исправлена ошибка: при сканировании комментариев к публикации в Firefox сканирование завершалось ошибкой</strong><br>
-<strong>😊При экспорте истории загрузок в имя файла теперь добавляется метка fanbox, чтобы его можно было отличить от файлов с других сайтов</strong>`,
+        `<strong>🐞修复问题：当用户 IP 变化后，在创作者的主页抓取时可能发生 403 错误</strong><br>
+这是因为 Fanbox 采用了新的验证机制导致的。现在当发生此问题时，下载器会尝试打开一个后台标签页完成验证，以避免 403 错误。<br>
+<strong>🐞修复问题：在 Firefox 的身份标签页里下载时，可能会下载失败</strong><br>
+这是 Firefox 浏览器特有的问题，为了修复这个问题，下载器新增了 <span class="blue">cookies</span> 权限来向浏览器传递身份标签页的 Cookie 容器标识。下载器不会读取或修改 Cookie 内容。`,
+        `<strong>🐞修復問題：當使用者 IP 變化後，在創作者的主頁擷取時可能發生 403 錯誤</strong><br>
+這是因為 Fanbox 採用了新的驗證機制導致的。現在發生此問題時，下載器會嘗試開啟一個背景分頁來完成驗證，以避免 403 錯誤。<br>
+<strong>🐞修復問題：在 Firefox 的容器分頁裡下載時，可能會下載失敗</strong><br>
+這是 Firefox 瀏覽器特有的問題。為了修復這個問題，下載器新增了 <span class="blue">cookies</span> 權限，向瀏覽器傳遞容器分頁的 Cookie 儲存區識別碼。下載器不會讀取或修改 Cookie 的內容。`,
+        `<strong>🐞 Fixed: a 403 error could occur when crawling a creator's homepage after the user's IP address changed</strong><br>
+This was caused by Fanbox adopting a new verification mechanism. Now, when this happens, the downloader tries to open a background tab to complete verification and avoid a 403 error.<br>
+<strong>🐞 Fixed: downloads could fail in Firefox container tabs</strong><br>
+This issue is specific to Firefox. To fix it, the downloader now requests the <span class="blue">cookies</span> permission to pass the container tab's cookie store identifier to the browser. The downloader does not read or modify cookie contents.`,
+        `<strong>🐞不具合を修正：ユーザーの IP アドレスが変わった後、クリエイターのホームページでクロールすると 403 エラーが発生することがある</strong><br>
+これは Fanbox が新しい認証方式を採用したことが原因です。この問題が発生した場合、ダウンローダーは 403 エラーを防ぐため、バックグラウンドのタブを開いて認証を完了するよう試みます。<br>
+<strong>🐞不具合を修正：Firefox のコンテナータブでダウンロードすると失敗することがある</strong><br>
+これは Firefox 固有の問題です。修正のため、ダウンローダーに <span class="blue">cookies</span> 権限を追加し、コンテナータブの Cookie ストア識別子をブラウザに渡せるようにしました。ダウンローダーが Cookie の内容を読み取ったり変更したりすることはありません。`,
+        `<strong>🐞문제 수정: 사용자의 IP 주소가 변경된 후 크리에이터 홈에서 크롤링하면 403 오류가 발생할 수 있는 문제</strong><br>
+이는 Fanbox가 새로운 인증 방식을 도입했기 때문입니다. 이제 이 문제가 발생하면 다운로더가 403 오류를 방지하기 위해 백그라운드 탭을 열어 인증을 완료하도록 시도합니다.<br>
+<strong>🐞문제 수정: Firefox 컨테이너 탭에서 다운로드가 실패할 수 있는 문제</strong><br>
+이는 Firefox에만 해당하는 문제입니다. 이를 해결하기 위해 다운로더에 <span class="blue">cookies</span> 권한을 추가하여 컨테이너 탭의 쿠키 저장소 식별자를 브라우저에 전달합니다. 다운로더는 쿠키 내용을 읽거나 수정하지 않습니다.`,
+        `<strong>🐞Исправлена ошибка: после смены IP-адреса пользователя при сканировании главной страницы создателя могла возникать ошибка 403</strong><br>
+Причиной стал новый механизм проверки Fanbox. Теперь при возникновении этой проблемы загрузчик попытается открыть фоновую вкладку, чтобы пройти проверку и избежать ошибки 403.<br>
+<strong>🐞Исправлена ошибка: загрузки в контейнерных вкладках Firefox могли завершаться ошибкой</strong><br>
+Эта проблема характерна только для Firefox. Чтобы исправить её, в загрузчик добавлено разрешение <span class="blue">cookies</span> для передачи браузеру идентификатора хранилища cookie контейнерной вкладки. Загрузчик не читает и не изменяет содержимое cookie.`,
     ],
     _帮助: [`帮助`, `幫助`, `Help`, `ヘルプ`, `도움말`, `Справка`],
     _开始获取投稿列表: [

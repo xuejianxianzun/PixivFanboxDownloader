@@ -1,4 +1,3 @@
-// 用户界面
 import { lang } from './Lang'
 import { EVT } from './EVT'
 import './OpenCenterPanel'

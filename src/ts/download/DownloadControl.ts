@@ -149,9 +149,7 @@ class DownloadControl {
       this.setDownStateText(lang.transl('_下载完毕2'), Colors.textSuccess)
       log.success(lang.transl('_下载完毕'))
       log.log('')
-      toast.success(lang.transl('_下载完毕2'), {
-        position: 'topCenter',
-      })
+      toast.success(lang.transl('_下载完毕2'))
     })
   }
 

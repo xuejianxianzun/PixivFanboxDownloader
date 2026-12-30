@@ -145,7 +145,7 @@ class MsgBox {
       })
     }
 
-    document.body.append(wrap)
+    document.body.insertAdjacentElement('beforebegin', wrap)
     btn.focus()
 
     bg.useBG(wrap)
